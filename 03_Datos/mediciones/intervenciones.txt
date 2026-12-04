@@ -1,0 +1,27 @@
+---------------------------------------------Como_anotarlo-------------------------------------------------------------------------
+fecha       inicio  fin     evento               notas
+2026-10-21  15:40   15:48   A vaso agua tibia    HR subió a ~55 %, secador al 70 %
+2026-10-21  18:10   18:50   E sin agua           (queda en el CSV)
+------------------------------------------------------------------------------------------------------------------------------------
+fecha       inicio  fin     evento               notas
+2026-10-21  16:15  16:28  sin tapa (anotado 4:15; los datos muestran 16:15)    HR subió a ~69.2~ % los ventiladores al 100% no lo bajan 
+
+fecha       inicio  fin     evento               notas
+2026-10-21  13:12  14:11  vaso con agua de la llave (anotado 1:12; los datos muestran 13:12)   HR subió a ~53 max~ luego baja a 51.5 y vuelve a subir a 53 se activa durante un segundo el ventilador y repite 
+
+fecha       inicio  fin     evento               notas
+2026-11-20  13:03   13:15   soplé el sensor (prueba)   HR subió de 50,5 a 89,8 %, ventiladores al 100 %; cortes de datos 13:03-13:06 (panel sin conexión)
+2026-11-20  19:20   21:28   ESP32 sin internet   desde 18:22 datos con atrasos (causa no confirmada; la señal medida después fue fuerte, -21 a -50 dBm); 19:20 se corta y no se reconecta solo; el control siguió funcionando; sin datos 19:20-21:28; reinicio manual 21:28
+2026-11-20  ~21:25  ~21:27  soplé el sensor (prueba)   ventiladores encendieron; no quedó registrado (ESP32 sin internet)
+2026-11-20  21:54   21:55   cargué programa nuevo (vigilante WiFi)   reinicio por USB; IA sin predicción hasta ~22:26; nuevo registro esp32_estado en InfluxDB (señal, memoria, cortes)
+2026-11-21  ~16:50  17:04   caja abierta o desenchufada (motivo por confirmar)   HR bajó a 45,4 % y subió a 78,9 %; ESP32 reiniciado (encendido 16:58)
+2026-11-22  01:39   01:40   HR saltó a 72,8 % por 1 min (motivo por confirmar)   T subió 19,4 -> 20,5 °C
+2026-11-22  ?       ?       encontré bolsa chica de sílica escondida al fondo, toda verde (saturada)   estaba desde antes del 19-11: los datos "sin sílica" del 19 al 21-11 en realidad la tenían
+2026-11-23  16:52   21:10   ESP32 apagado (sin datos ni control; motivo por confirmar)   al volver: arranque por encendido o botón RST
+2026-11-23  ?       ?       dejé bolsa chica con sílica (fecha aproximada, no la anoté en su momento; el 30-11 pesó 30 g ya usada)   quizás durante el apagado 16:52-21:10
+2026-11-24  ~22:00  25-11 ~22:30   silicona neutra en todos los pasos de cables y de la sonda (sin burlete ni goma EVA)   curado ~24 h con la caja abierta: excluir estas horas del entrenamiento
+2026-11-29  18:27   18:38   abrí la tapa y puse la mano sobre el sensor (prueba)   HR saltó de 51,3 a 63,9 % y T de 27,5 a 28,4 °C; ventiladores al 100 % y bajo 52 % en ~20 s; T volvió a 27,5 a las ~18:38
+2026-11-30  00:12   01:17   abrí la tapa y saqué la sílica vieja para pesarla (30 g, ya usada)   HR saltó de 52,3 a 57,3 %, ventiladores al 100 %; volvió bajo 53 % recién a las 01:17 (65 min: sílica vieja ya cansada)
+2026-11-30  01:32   01:38   cambié la sílica: bolsa con 30 g nueva   tapa abierta ~01:32-01:36 (HR 52,8 -> 54,0 %); con la sílica nueva bajó a 51,9 % en 2 min y los ventiladores se apagaron a las 01:38
+2026-11-30  04:07   04:23   ESP32 al PC por USB y carga del programa v2 (IA v2 con rango 90 % y alerta + comandos firmados)   sin datos 04:07-04:09; 04:09-04:22 programa viejo alimentado solo por USB (HR bajó a 49,3 %, T subió a 22,3); programa nuevo desde 04:22:33 (USB CDC On Boot activado); comandos firmados probados: aceptado / repetido rechazado / firma falsa rechazada
+2026-11-30  04:23   04:57   ESP32 siguió alimentado solo por el USB del PC (sin su fuente)   HR bajó hasta 48,6 % aunque el humidificador estaba al 47 %; 04:53 volví a cargar el mismo programa v2 desde el Arduino IDE (sin USB CDC On Boot: el monitor serie solo muestra ESP-ROM); 04:56 lo pasé a su fuente: HR volvió a 52,2 % y aceptó comando firmado

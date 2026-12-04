@@ -1,0 +1,27 @@
+{
+  "variables": [
+    "temperatura",
+    "humedad",
+    "ventilador_pct",
+    "humidificador_pct",
+    "variacion_humedad"
+  ],
+  "media": [
+    19.069425582885742,
+    51.3735466003418,
+    2.79740047454834,
+    0.8691149950027466,
+    0.0001128122748923488
+  ],
+  "desv": [
+    2.3592019081115723,
+    1.4800872802734375,
+    13.477602005004883,
+    4.310207843780518,
+    0.3688782751560211
+  ],
+  "ventana_min": 30,
+  "horizonte_min": 10,
+  "escala_y": 4.0,
+  "arquitectura": "conv_promedio"
+}

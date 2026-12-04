@@ -1,0 +1,27 @@
+# Claves
+config.ini
+**/credenciales.h
+**/secretos.h
+.dev.vars
+.env
+*.env
+
+# Datos de museos (Zenodo 4749658)
+07_Documentos/datos_museos_CollectionCare/
+
+# Comprimidos y videos
+*.7z
+*.zip
+*.mp4
+*.mov
+*.avi
+
+# Herramientas y temporales
+node_modules/
+.wrangler/
+__pycache__/
+*.pyc
+~$*
+.~lock*
+desktop.ini
+Thumbs.db

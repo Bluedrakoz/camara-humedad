@@ -1,0 +1,26 @@
+MAQUETA
+                sensor  dias  T_media  HR_media  vida_relativa  vida_relativa_solo_HR  pct_sobre_65  pct_sobre_75  indice_moho_max
+Maqueta v2 (21–27 oct)   6.7     18.2      51.5           1.20                   0.96           0.0           0.0              0.0
+Maqueta v3 (17–25 nov)   5.1     20.8      51.1           0.81                   0.97           0.0           0.0              0.0
+Maqueta v3 (21–24 nov)   3.8     20.6      51.2           0.84                   0.97           0.0           0.0              0.0
+
+MUSEOS (61 registradores): mediana
+T_media                  17.40
+HR_media                 52.80
+vida_relativa             1.10
+vida_relativa_solo_HR     0.93
+pct_sobre_65              2.96
+pct_sobre_75              0.00
+indice_moho_max           0.03
+
+Mediana por colección:
+         T_media  HR_media  vida_relativa  vida_relativa_solo_HR  pct_sobre_65  pct_sobre_75  indice_moho_max
+grupo                                                                                                        
+Museo A    16.70      53.5           1.12                   0.92          2.82          0.00             0.03
+Museo B    20.75      52.8           0.79                   0.93          0.89          0.00             0.01
+Museo C    22.00      44.8           0.87                   1.13         11.53          3.07             2.94
+
+Registradores de museo con algún momento ≥ 65 % HR: 48 de 61
+Registradores de museo con índice de moho ≥ 1 (germinación esperada): 16 de 61
+Registradores de museo con vida 'solo HR' mayor que la maqueta v3 21–24 nov: 20 de 61
+Registradores de museo con vida (T + HR) mayor que la maqueta v3 21–24 nov: 46 de 61

@@ -1,0 +1,55 @@
+MODELO PREDICTIVO DE HUMEDAD · resultados
+============================================
+Lecturas: 130406 · desde 19-10 18:29 hasta 30-11 02:43
+Humedad en el óptimo 50-53 %: 96.0 % del tiempo (control actual)
+Temperatura: 14.2 a 29.2 °C · días con datos: 22
+Intervenciones y eventos excluidos: 14 (619 minutos fuera del entrenamiento)
+Ventanas de 30 min (predicción a 10 min): 21849
+
+PRUEBA (lo más reciente, 27-11 01:20 -> 30-11 02:33, 3278 ventanas)
+  Modelo tonto (no cambia): error medio 0.314 %HR
+  Red neuronal:             error medio 0.286 %HR  (+9 %)
+  Raíz del error cuadrático (RMSE): tonto 0.504 · red 0.429 %HR · R² de la red: 0.28
+  Predicciones a menos de ±0,25 %HR de lo real: tonto 62 % · red 61 %
+  Salidas del óptimo en la prueba: 3 · anticipadas: 0 · falsas alarmas: 1
+
+(de la última corrida completa, guardada en evaluacion_dia_fuera.txt)
+EVALUACIÓN DEJANDO UN DÍA FUERA (se entrena con los demás días y se prueba en ese)
+  2026-10-19: tonto 0.459 · red 0.553  gana el tonto
+  2026-10-20: tonto 0.450 · red 0.471  gana el tonto
+  2026-10-21: tonto 0.383 · red 0.408  gana el tonto
+  2026-10-22: tonto 0.413 · red 0.377  GANA la red
+  2026-10-23: tonto 0.341 · red 0.319  GANA la red
+  2026-10-24: tonto 0.223 · red 0.442  gana el tonto
+  2026-10-25: tonto 0.302 · red 0.344  gana el tonto
+  2026-10-26: tonto 0.176 · red 0.179  gana el tonto
+  2026-10-27: tonto 0.288 · red 0.309  gana el tonto
+  2026-11-17: tonto 1.034 · red 0.957  GANA la red
+  2026-11-19: tonto 0.971 · red 0.891  GANA la red
+  2026-11-20: tonto 0.952 · red 0.851  GANA la red
+  2026-11-21: tonto 0.427 · red 0.335  GANA la red
+  2026-11-22: tonto 0.533 · red 0.441  GANA la red
+  2026-11-23: tonto 0.377 · red 0.260  GANA la red
+  2026-11-24: tonto 0.313 · red 0.244  GANA la red
+  2026-11-25: tonto 0.287 · red 0.273  GANA la red
+  2026-11-26: tonto 0.512 · red 0.394  GANA la red
+  2026-11-27: tonto 0.382 · red 0.306  GANA la red
+  2026-11-28: tonto 0.407 · red 0.327  GANA la red
+  2026-11-29: tonto 0.187 · red 0.177  GANA la red
+  2026-11-30: tonto 0.984 · red 0.539  GANA la red
+  TOTAL: tonto 0.396 · red 0.369 (+7 %)
+
+ESP32: red conv_promedio, modelo int8 de 4608 bytes (4.5 KB), 289 pesos
+  Operaciones TFLite: CONV_2D, FULLY_CONNECTED, MEAN, RESHAPE, TANH · salida tanh × 4 (predice hasta ±4 %HR)
+  Error del modelo int8 en la prueba: 0.301 %HR (float: 0.286) · diferencia media 0.0598
+
+RANGO DE CONFIANZA 90 % (predicción conforme, calibrado en 23-11 → 27-11)
+  actuadores apagados      ±0.64 %HR · en la prueba se cumplió 89 % (1704 casos)
+  cerca de un borde        ±1.22 %HR · en la prueba se cumplió 97 % (1140 casos)
+  algún actuador prendido  ±0.74 %HR · en la prueba se cumplió 98 % (434 casos)
+  TOTAL en la prueba: el valor real quedó dentro del rango el 93.1 % de las veces (ancho medio ±0.86 %HR)
+ALERTA DE SALIDA de 50-53 en 10 min (margen -0.30 %HR elegido en la calibración)
+  Salidas reales en la prueba: 3 · anticipadas: 0 (0 %) · alertas: 0 · acertadas: 0 % · falsas por día: 0.0
+
+Archivos en la carpeta resultados: modelo_final.keras, modelo_int8.tflite, modelo.h,
+normalizacion.json y los gráficos 01 a 07.

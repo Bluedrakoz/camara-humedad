@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Cámara · Admin</title>
+<link rel="stylesheet" href="estilo.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mqtt/5.10.1/mqtt.min.js"></script>
+<script type="module" src="admin.js"></script>
+</head>
+<body>
+<main>
+  <form class="card login" id="login" hidden>
+    <h1>Vista admin</h1>
+    <label>Usuario <input type="text" id="usuario" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+    <label>Contraseña <input type="password" id="clave" autocomplete="current-password" required></label>
+    <button class="primario" type="submit">Entrar</button>
+    <p class="nota" id="login-msg" aria-live="polite"></p>
+    <p class="nota"><a href="/">Volver a la página pública</a></p>
+  </form>
+
+  <div id="panel" class="panel" hidden>
+    <header>
+      <div>
+        <h1>Cámara de humedad · Admin</h1>
+        <p class="sub">Sesión: <strong id="quien">–</strong> · <a href="/">Página pública</a> · <a href="#" id="salir">Salir</a></p>
+      </div>
+      <div id="estado" class="pildora" role="status"><span class="punto"></span><span>Cargando…</span></div>
+    </header>
+
+    <section class="tiles seis">
+      <div class="card tile"><div class="t">Humedad</div><div class="v" id="v-hum">–</div><span class="etiqueta off" id="e-hum">–</span></div>
+      <div class="card tile"><div class="t">Temperatura</div><div class="v" id="v-temp">–</div></div>
+      <div class="card tile"><div class="t">Ventiladores</div><div class="v" id="v-fan">–</div></div>
+      <div class="card tile"><div class="t">Humidificador</div><div class="v" id="v-humi">–</div></div>
+      <div class="card tile"><div class="t">Modo</div><div class="v" id="v-modo">–</div></div>
+      <div class="card tile"><div class="t">IA: HR en 10 min</div><div class="v" id="v-ia">–</div><div class="d" id="d-ia">solo observa</div></div>
+    </section>
+
+    <div class="dos">
+      <section class="card">
+        <h2>Control</h2>
+        <p class="nota">Cada comando va firmado; el ESP32 rechaza los que no traen firma válida.</p>
+        <div class="fila" style="margin-top:8px">
+          <button class="cmd primario" data-cmd="AUTO">Automático</button>
+          <button class="cmd" data-cmd="PRUEBA">Prueba de actuadores</button>
+          <button class="cmd" data-cmd="IA">Estado IA</button>
+          <button class="cmd" data-cmd="RED">Estado red</button>
+        </div>
+        <div class="fila" style="margin-top:8px">
+          <button class="cmd" data-cmd="FAN 100">Ventiladores 100 %</button>
+          <button class="cmd" data-cmd="FAN 50">50 %</button>
+          <button class="cmd" data-cmd="FAN 0">0 %</button>
+          <span class="sep"></span>
+          <button class="cmd" data-cmd="HUM 100">Humidificador ON</button>
+          <button class="cmd" data-cmd="HUM 0">OFF</button>
+        </div>
+        <div class="fila" style="margin-top:8px">
+          <button class="cmd" data-cmd="SINAGUA">Sin agua</button>
+          <button class="cmd" data-cmd="CONAGUA">Con agua</button>
+          <span class="sep"></span>
+          <button class="cmd peligro" data-cmd="DETENER">Apagar todo</button>
+        </div>
+      </section>
+      <section class="card">
+        <h2>Sílica</h2>
+        <div class="semaforo">
+          <div class="luces" aria-hidden="true"><span class="luz rojo"></span><span class="luz amarillo"></span><span class="luz verde"></span></div>
+          <div><div class="v" id="v-sil">–</div><div class="d" id="d-sil"></div></div>
+        </div>
+        <div class="fila" style="margin-top:10px">
+          <button id="btn-silica" class="primario">Sílica cambiada ahora</button>
+          <button id="btn-silica-no">Deshacer</button>
+        </div>
+        <p class="nota">Apriétalo al poner sílica nueva: el semáforo deja de contar los secados de antes.</p>
+        <h2 style="margin-top:16px">Avisos de Telegram</h2>
+        <p class="nota" id="avisos-estado">Cargando…</p>
+        <div class="fila" style="margin-top:8px">
+          <button id="btn-pausa-2">Pausar 2 h</button>
+          <button id="btn-pausa">Pausar (recopilando datos)</button>
+          <button id="btn-reanudar" class="primario">Reactivar</button>
+        </div>
+        <p class="nota">La pausa es para todos. Cada persona también puede escribirle /silenciar al bot.</p>
+      </section>
+    </div>
+
+    <section class="card">
+      <div class="fila entre">
+        <h2>Material guardado</h2>
+        <span class="etiqueta off" id="mat-actual">–</span>
+      </div>
+      <p class="nota">Elige qué hay dentro de la cámara. El ESP32 cambia su banda de humedad (comando firmado BANDA) y la guarda aunque se corte la luz.</p>
+      <div class="fila" style="margin-top:8px">
+        <label>Material <select id="sel-material"></select></label>
+        <button class="primario cmd-mat" id="btn-material">Aplicar a la cámara</button>
+      </div>
+      <div class="fila editor-mat" style="margin-top:10px">
+        <label>HR mín. (%) <input type="number" id="ed-min" min="20" max="75" step="0.5"></label>
+        <label>HR máx. (%) <input type="number" id="ed-max" min="20" max="75" step="0.5"></label>
+        <label>T mín. (°C) <input type="number" id="ed-tmin" min="-10" max="40" step="0.5"></label>
+        <label>T máx. (°C) <input type="number" id="ed-tmax" min="-10" max="40" step="0.5"></label>
+        <button id="btn-guardar-mat">Guardar valores</button>
+        <button id="btn-restaurar-mat">Volver a la fuente</button>
+      </div>
+      <div class="fila editor-mat" style="margin-top:8px">
+        <label>Material nuevo <input type="text" id="ed-nombre" maxlength="60" placeholder="Ej.: Monedas de plata"></label>
+        <button id="btn-nuevo-mat">Agregar con estos valores</button>
+        <span class="nota" id="mat-msg" aria-live="polite"></span>
+      </div>
+      <p class="nota" id="mat-fuente"></p>
+      <div class="dos" style="margin-top:6px">
+        <div>
+          <h3>Fórmula 1 · Umbrales del control</h3>
+          <pre class="formula" id="f-umbrales"></pre>
+          <h3>Fórmula 6 · Bolsas de sílica (estimado)</h3>
+          <pre class="formula" id="f-bolsas"></pre>
+        </div>
+        <div>
+          <h3>Cálculos con la medición de ahora</h3>
+          <dl class="datos-esp" id="f-calculos"><dt>Esperando datos…</dt><dd></dd></dl>
+        </div>
+      </div>
+      <p class="nota">La IA se entrenó con datos de 50–53 %. Con otra banda sigue prediciendo, pero conviene reentrenarla con datos de la banda nueva (entrenar_modelo.py).</p>
+    </section>
+
+    <section class="card">
+      <div class="fila entre">
+        <h2>Humedad relativa (%) e IA</h2>
+        <div class="rangos" role="group" aria-label="Rango del gráfico">
+          <button data-h="6" aria-pressed="true">6 h</button><button data-h="24" aria-pressed="false">24 h</button><button data-h="168" aria-pressed="false">7 días</button>
+        </div>
+      </div>
+      <p class="nota">Línea punteada: predicción de la IA dibujada 10 min adelante.</p>
+      <svg id="g-hum" height="230" role="img" aria-label="Humedad y predicción"></svg>
+      <h2 style="margin-top:14px">Actuadores (%)</h2>
+      <p class="nota">Verde: ventiladores · morado: humidificador</p>
+      <svg id="g-act" height="130" role="img" aria-label="Actuadores"></svg>
+      <h2 style="margin-top:14px">Temperatura (°C)</h2>
+      <svg id="g-temp" height="130" role="img" aria-label="Temperatura"></svg>
+    </section>
+
+    <div class="dos">
+      <section class="card">
+        <h2>ESP32</h2>
+        <dl class="datos-esp" id="esp"><dt>Cargando…</dt><dd></dd></dl>
+      </section>
+      <section class="card">
+        <h2>Mensajes del ESP32</h2>
+        <pre class="log" id="log">Sin mensajes todavía.</pre>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>Datos crudos (cada 10 s)</h2>
+      <p class="nota">Todas las columnas, cada 10 s, en CSV. Para promedios usa la descarga de la página pública.</p>
+      <div class="fila" style="margin-top:8px">
+        <label>Día <input type="date" id="dia-crudo"></label>
+        <button id="btn-crudo">Descargar CSV</button>
+        <span class="nota" id="info-crudo" aria-live="polite"></span>
+      </div>
+    </section>
+  </div>
+</main>
+</body>
+</html>

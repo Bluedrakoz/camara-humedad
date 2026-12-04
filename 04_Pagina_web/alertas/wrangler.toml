@@ -1,0 +1,18 @@
+# Vigilante de la cámara (Cloudflare Worker con Cron Trigger): manda las alertas de Telegram.
+# Secretos (no van aquí): INFLUX_URL, INFLUX_ORG, INFLUX_TOKEN (solo lectura), TG_TOKEN, TG_PERMITIDOS.
+# Se suben y se publica con:  python herramientas/configurar_alertas.py
+name = "camara-alertas"
+main = "worker.js"
+compatibility_date = "2025-09-01"
+workers_dev = false
+
+[triggers]
+crons = ["*/2 * * * *"]
+
+# El mismo KV de la página: ahí están los autorizados, los silencios, la pausa y lo ya avisado
+[[kv_namespaces]]
+binding = "ESTADO"
+id = "8bf2ace30d2547b9b275894cd76a19e8"
+
+[vars]
+INFLUX_BUCKET = "Camara"

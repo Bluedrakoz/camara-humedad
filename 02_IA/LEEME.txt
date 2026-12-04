@@ -1,0 +1,44 @@
+MODELO PREDICTIVO DE HUMEDAD · programa completo
+================================================
+
+Ejecutar (en VS Code: abrir entrenar_modelo.py > Run Python File):
+    python entrenar_modelo.py
+Tarda 5-10 minutos. Usa todos los CSV de 03_Datos (mediciones y respaldos de InfluxDB) y las intervenciones anotadas
+en 03_Datos/mediciones/intervenciones.txt. Con CSV nuevos, solo cópialos a esa carpeta y vuelve a ejecutarlo.
+
+Qué hace: arma ventanas de 30 min, entrena una red convolucional pequeña que predice el cambio de
+humedad a 10 min, la compara con el modelo "tonto" (la humedad no cambia), la evalúa también
+dejando un día fuera cada vez y la exporta a TensorFlow Lite int8 para el ESP32.
+
+Ajustes al inicio del archivo: VENTANA, HORIZONTE, DIAS_EXCLUIDOS (para sacar un día anómalo,
+por ejemplo con la sílica gel saturada) y EVALUAR_POR_DIAS (False = más rápido).
+
+Resultados en la carpeta "resultados":
+    informe_resultados.txt     todas las métricas
+    01_datos_semana.png        humedad de la semana con las intervenciones marcadas
+    02_curvas_aprendizaje.png  error de entrenamiento y validación por época
+    03_prediccion_prueba.png   predicción contra realidad en el periodo de prueba
+    04_error_por_dia.png       error de la red y del tonto en cada día
+    modelo_final.keras         modelo entrenado
+    modelo_int8.tflite         modelo cuantizado
+    modelo.h                   modelo como arreglo en C + normalización, para el ESP32
+    normalizacion.json         promedios y desviaciones usados al entrenar
+    tensorboard\               registro de cada entrenamiento para TensorBoard
+
+Ver el entrenamiento en TensorBoard (la app de TensorFlow para mirar cómo aprende la red):
+    doble clic en ver_entrenamiento.bat  -> se abre http://localhost:6006 en el navegador
+    (si sale en blanco, espera unos segundos y recarga la página).
+    - Pestaña Time Series o Scalars:
+        1_error_medio_en_HR      error en %HR época por época: entrenamiento, validacion y modelo_tonto
+                                 (si validacion queda bajo modelo_tonto, la red le gana al "no cambia")
+        2_error_cuadratico_MSE   el error que la red minimiza al entrenar
+      "principal" es el modelo que va al ESP32; "sin_dia_..." son las pruebas dejando un día fuera.
+    - Pestaña Histograms: 3_convolucion, 3_capa_oculta, 3_salida = cómo cambian los pesos al aprender.
+    - El dibujo de la red se ve mejor en Netron (abajo).
+    Se puede dejar abierto mientras corre entrenar_modelo.py: se actualiza solo.
+    TensorBoard se llena solo después de ejecutar entrenar_modelo.py al menos una vez.
+
+Ver el modelo por dentro: abre https://netron.app y arrastra resultados\modelo_int8.tflite
+(muestra las capas, los tamaños y que todo es int8; no se instala nada).
+
+Si vuelves a entrenar, copia resultados\modelo.h a 01_Firmware_ESP32\maqueta_mqtt_ia y vuelve a subir el programa.

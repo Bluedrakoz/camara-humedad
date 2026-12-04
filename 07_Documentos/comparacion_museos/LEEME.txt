@@ -1,0 +1,14 @@
+COMPARACIÓN CON MUSEOS
+======================
+
+comparar_museos.py compara la estabilidad de HR de la maqueta con registros reales de museos europeos
+(proyecto CollectionCare, Zenodo 4749658, licencia CC BY 4.0: https://zenodo.org/records/4749658).
+riesgo_moho_vida_util.py estima el riesgo de moho y la vida útil del papel con esos mismos datos.
+
+Los resultados ya calculados están en esta carpeta (resultados.csv, resumen.txt y los .png).
+
+Los datos de los museos pesan 85 MB y NO se suben a GitHub. Para volver a calcular:
+  1. Bajar el zip del registro de Zenodo (link de arriba).
+  2. Descomprimirlo en 07_Documentos\datos_museos_CollectionCare\extraido\
+     (debe quedar la carpeta "D1.2 Compilation and consolidation of historical environmental data in CSV format").
+  3. python comparar_museos.py

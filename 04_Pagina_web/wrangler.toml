@@ -1,0 +1,15 @@
+# Página de la cámara de humedad (Cloudflare Pages + Functions).
+# Lo que sale de config.ini (url/org/token de InfluxDB, prefijo MQTT, claves) NO va aquí:
+# en el PC va en .dev.vars (herramientas/armar_dev_vars.py) y en Cloudflare como secretos (herramientas/subir_secretos.py).
+name = "camara-humedad"
+pages_build_output_dir = "public"
+compatibility_date = "2025-09-01"
+
+# Guarda cuándo se cambió la sílica (botón de la vista admin). El id real se pone al crear el KV en Cloudflare.
+[[kv_namespaces]]
+binding = "ESTADO"
+id = "8bf2ace30d2547b9b275894cd76a19e8"
+
+[vars]
+INFLUX_BUCKET = "Camara"
+MQTT_WSS = "wss://broker.hivemq.com:8884/mqtt"

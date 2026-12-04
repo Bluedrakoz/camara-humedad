@@ -1,0 +1,34 @@
+CARGAR EL PROGRAMA AL ESP32
+===========================
+
+QUÉ SUBIR
+  Carpeta: 01_Firmware_ESP32\maqueta_mqtt_ia\
+    maqueta_mqtt_ia.ino   programa (control + MQTT + InfluxDB + IA v2 + comandos firmados)
+    modelo.h              IA v2 (rango 90 % + alerta)
+    secretos.h            clave de firma de comandos (NO compartir; lo crea 04_Pagina_web/herramientas/generar_secretos_h.py)
+    credenciales.h        WiFi e InfluxDB (NO compartir; copiar credenciales.ejemplo.h y llenarlo)
+  Usa 85 % de la flash y 19 % de la RAM.
+
+PASOS
+  1. Conecta el ESP32 al PC con el cable USB.
+  2. Abre Arduino IDE > Archivo > Abrir > 01_Firmware_ESP32\maqueta_mqtt_ia\maqueta_mqtt_ia.ino
+     (modelo.h y secretos.h se abren solos como pestañas).
+  3. Herramientas > Placa > esp32 > "ESP32S3 Dev Module"   (la placa es ESP32-S3)
+  4. Herramientas > Puerto > el COM que aparece al conectarlo (antes era COM5).
+  5. Botón Subir (flecha →). Espera "Hard resetting via RTS pin..." = listo.
+     Si no conecta: mantén apretado el botón BOOT, aprieta y suelta RST, suelta BOOT y vuelve a Subir.
+  6. Desconecta el USB y deja el ESP32 con su fuente de siempre.
+  7. Anota en 03_Datos\mediciones\intervenciones.txt la hora de carga
+     (ej.: 2026-12-01  10:05  10:07  cargué programa v2 (IA rango + comandos firmados)).
+
+CÓMO SABER QUE QUEDÓ BIEN
+  - En la página (https://camara-humedad.pages.dev) vuelve "En vivo" en menos de 1 minuto.
+  - A los 31 minutos aparece "En 10 min (IA): xx,x a xx,x %" bajo la humedad.
+  - En la vista admin, botón "Estado red" → en "Mensajes del ESP32" responde.
+    (Con el programa viejo ese botón sale "rechazado": así se sabe cuál está cargado.)
+  - Botón "Estado IA" → dice el error de la red y "lo real cayó dentro del rango el XX % de las veces".
+
+OJO
+  - El monitor viejo (monitor_mqtt.html) ya NO puede mandar comandos: ahora se mandan desde la vista admin.
+  - Por cable USB (Monitor Serie) los comandos siguen funcionando sin firma.
+  - Si el Monitor Serie no muestra nada: Herramientas > "USB CDC On Boot" > Enabled y vuelve a subir.

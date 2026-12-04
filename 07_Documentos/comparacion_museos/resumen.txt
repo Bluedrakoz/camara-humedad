@@ -1,0 +1,24 @@
+MAQUETA
+                sensor  dias  pct_50_53  pct_45_55  pct_40_60  var_diaria_mediana  pct_dias_var_menor_5
+Maqueta v2 (21–27 oct)   6.8       97.2       99.4      100.0                3.00                  83.3
+Maqueta v3 (17–25 nov)   7.2       96.3       99.6      100.0                2.96                  80.0
+Maqueta v3 (21–24 nov)   3.9       98.9      100.0      100.0                2.91                 100.0
+
+MUSEOS: 61 registradores distintos
+Mediana por colección:
+         pct_50_53  pct_45_55  pct_40_60  var_diaria_mediana  pct_dias_var_menor_5  HR_media
+grupo                                                                                       
+Museo A       14.2       45.8       76.8                 4.6                  54.7      53.5
+Museo B       25.4       62.0       94.1                 1.2                  96.8      52.8
+Museo C        5.8       17.7       36.2                 4.0                  62.4      44.8
+
+Todos los museos (mediana):
+pct_50_53               12.3
+pct_45_55               41.7
+pct_40_60               75.1
+var_diaria_mediana       4.3
+pct_dias_var_menor_5    59.0
+HR_media                52.8
+
+Museos con ≥ 95 % del tiempo en 45–55: 0 de 61
+Museos con variación diaria mediana ≤ la de la maqueta v3 21–24 nov: 13 de 61

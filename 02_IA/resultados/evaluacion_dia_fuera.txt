@@ -1,0 +1,24 @@
+﻿EVALUACIÓN DEJANDO UN DÍA FUERA (se entrena con los demás días y se prueba en ese)
+  2026-10-19: tonto 0.459 · red 0.553  gana el tonto
+  2026-10-20: tonto 0.450 · red 0.471  gana el tonto
+  2026-10-21: tonto 0.383 · red 0.408  gana el tonto
+  2026-10-22: tonto 0.413 · red 0.377  GANA la red
+  2026-10-23: tonto 0.341 · red 0.319  GANA la red
+  2026-10-24: tonto 0.223 · red 0.442  gana el tonto
+  2026-10-25: tonto 0.302 · red 0.344  gana el tonto
+  2026-10-26: tonto 0.176 · red 0.179  gana el tonto
+  2026-10-27: tonto 0.288 · red 0.309  gana el tonto
+  2026-11-17: tonto 1.034 · red 0.957  GANA la red
+  2026-11-19: tonto 0.971 · red 0.891  GANA la red
+  2026-11-20: tonto 0.952 · red 0.851  GANA la red
+  2026-11-21: tonto 0.427 · red 0.335  GANA la red
+  2026-11-22: tonto 0.533 · red 0.441  GANA la red
+  2026-11-23: tonto 0.377 · red 0.260  GANA la red
+  2026-11-24: tonto 0.313 · red 0.244  GANA la red
+  2026-11-25: tonto 0.287 · red 0.273  GANA la red
+  2026-11-26: tonto 0.512 · red 0.394  GANA la red
+  2026-11-27: tonto 0.382 · red 0.306  GANA la red
+  2026-11-28: tonto 0.407 · red 0.327  GANA la red
+  2026-11-29: tonto 0.187 · red 0.177  GANA la red
+  2026-11-30: tonto 0.984 · red 0.539  GANA la red
+  TOTAL: tonto 0.396 · red 0.369 (+7 %)

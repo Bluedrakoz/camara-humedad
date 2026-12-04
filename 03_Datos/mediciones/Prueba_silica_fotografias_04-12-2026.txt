@@ -1,0 +1,32 @@
+Vigilancia iniciada 04-12 00:55 · sílica cambiada 03-12 23:51 · material fotografías (30–40 %) · fin si la HR pasa 10 min seguidos sobre 40 %
+04-12 00:50  HR 37.33 %  T 24.8 °C  ventilador 61 %  fotografias
+04-12 01:00  HR 37.10 %  T 24.6 °C  ventilador 59 %  fotografias
+04-12 01:10  HR 36.92 %  T 24.4 °C  ventilador 57 %  fotografias
+04-12 01:20  HR 36.86 %  T 24.2 °C  ventilador 56 %  fotografias
+04-12 01:30  HR 36.77 %  T 24.1 °C  ventilador 55 %  fotografias
+04-12 01:40  HR 36.74 %  T 23.9 °C  ventilador 54 %  fotografias
+04-12 01:50  HR 36.65 %  T 23.8 °C  ventilador 53 %  fotografias
+04-12 02:00  HR 36.67 %  T 23.7 °C  ventilador 54 %  fotografias
+04-12 02:10  HR 36.64 %  T 23.6 °C  ventilador 53 %  fotografias
+04-12 02:20  HR 36.70 %  T 23.5 °C  ventilador 54 %  fotografias
+04-12 02:30  HR 36.66 %  T 23.4 °C  ventilador 53 %  fotografias
+04-12 02:40  HR 36.75 %  T 23.3 °C  ventilador 55 %  fotografias
+04-12 02:50  HR 36.84 %  T 23.2 °C  ventilador 56 %  fotografias
+04-12 03:00  HR 37.00 %  T 23.1 °C  ventilador 58 %  fotografias
+04-12 03:10  HR 37.11 %  T 23.1 °C  ventilador 59 %  fotografias
+04-12 03:20  HR 37.28 %  T 23.0 °C  ventilador 61 %  fotografias
+04-12 03:30  HR 37.47 %  T 23.0 °C  ventilador 63 %  fotografias
+(La vigilancia en el PC se cortó a las 03:30; el resto se sacó de InfluxDB el 04-12 a las 13:15, sin cortes de datos.)
+
+RESULTADO (sílica de 30 g + 56 g = 86 g, cambiada el 03-12 a las 23:51; fotografías 30–40 % desde las 00:43)
+- HR más baja: 36,64 % a las 02:10 (23,6 °C).
+- Sobre 38 % (10 min seguidos): desde las 04:03.
+- Sobre 39 %: desde las 04:49.
+- Sobre 40 % (salió de la banda): desde las 05:38 → aguantó 4 h 55 min con fotografías, 5 h 47 min desde el cambio de sílica.
+- A las 10:05 estaba en 45,48 % (22,4 °C). A las 10:06 se cambió el material a textiles.
+
+Agua en el aire de la cámara (humedad absoluta, g/m³):
+  01:00 8,32 · 02:00 7,83 · 03:00 7,65 · 04:00 7,68 · 05:00 7,66 · 06:00 7,77 · 07:00 8,04 · 08:00 8,26 · 09:00 8,60 · 10:00 8,97
+- Entre 02:00 y 06:00 el agua en el aire NO subió (~7,7 g/m³): la sílica seguía sacando lo que entraba. La HR subió
+  porque la cámara se enfrió de 23,7 a 21,8 °C (con la misma agua, el aire frío marca más HR).
+- Desde las 06:00 el agua en el aire sí sube (7,8 → 9,0 g/m³): ahí la sílica ya no daba abasto (≈ 6 h desde el cambio).

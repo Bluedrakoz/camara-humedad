@@ -1,0 +1,12 @@
+{
+  "name": "camara-humedad",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"functions/**/*.test.js\"",
+    "dev": "npx wrangler pages dev"
+  },
+  "devDependencies": {
+    "wrangler": "^4.169.1"
+  }
+}

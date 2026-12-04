@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monitor MQTT Cámara v2</title>
+<!-- Cliente MQTT para el navegador (se conecta al broker por WebSocket) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mqtt/5.10.1/mqtt.min.js"></script>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #898781;
+    --grid: #e1e0d9; --axis: #c3c2b7; --border: rgba(11,11,11,.10);
+    --temp: #eb6834; --hum: #2a78d6; --fan: #1baf7a; --humi: #4a3aa7;
+    --good: #0ca30c; --warning: #fab219; --critical: #d03b3b; --btn: #0b0b0b; --btn-ink: #fff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { color-scheme: dark; --page: #0d0d0d; --surface: #1a1a19; --ink: #fff; --ink-2: #c3c2b7;
+            --grid: #2c2c2a; --axis: #383835; --border: rgba(255,255,255,.10);
+            --temp: #d95926; --hum: #3987e5; --fan: #199e70; --humi: #9085e9; --btn: #fff; --btn-ink: #0b0b0b; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1200px; margin: 0 auto; padding: 20px 16px 40px; display: grid; gap: 12px; }
+  header { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; align-items: flex-end; }
+  h1 { font-size: 20px; margin: 0; } h2 { font-size: 15px; margin: 0 0 4px; }
+  .sub, .nota { color: var(--ink-2); margin: 2px 0 0; font-size: 13px; }
+  .reloj { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; min-width: 0; }
+  .fila { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  label { color: var(--ink-2); font-size: 13px; }
+  input { font: inherit; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--page); color: var(--ink); min-width: 0; }
+  #broker { flex: 1 1 260px; } #prefijo { flex: 1 1 200px; } #clave { width: 110px; text-transform: uppercase; }
+  button { font: inherit; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); cursor: pointer; }
+  button:hover:not(:disabled) { background: var(--grid); } button:disabled { opacity: .45; cursor: not-allowed; }
+  .primario { background: var(--btn); color: var(--btn-ink); border-color: var(--btn); font-weight: 600; }
+  .primario:hover:not(:disabled) { background: var(--btn); opacity: .85; }
+  .peligro { background: var(--critical); border-color: var(--critical); color: #fff; font-weight: 650; }
+  .peligro:hover:not(:disabled) { background: var(--critical); opacity: .85; }
+  .sep { width: 1px; align-self: stretch; background: var(--border); margin: 0 2px; }
+  .estado { display: inline-flex; align-items: center; gap: 6px; font-weight: 550; }
+  .lbl { display: inline-block; min-width: 112px; color: var(--muted); }
+  .icono { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; font-size: 11px; font-weight: 700; color: #fff; flex: none; }
+  .good { background: var(--good); } .warning { background: var(--warning); color: #0b0b0b; } .critical { background: var(--critical); }
+  .tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+  .tile .t { color: var(--ink-2); font-size: 13px; } .tile .v { font-size: 28px; font-weight: 650; white-space: nowrap; }
+  .tile .v small { font-size: 15px; font-weight: 500; color: var(--ink-2); } .tile .estado { font-size: 13px; margin-top: 4px; }
+  .rangos { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .rangos button { border: 0; border-radius: 0; color: var(--ink-2); } .rangos button + button { border-left: 1px solid var(--border); }
+  .rangos button[aria-pressed="true"] { color: var(--ink); font-weight: 650; background: var(--grid); }
+  svg { display: block; width: 100%; overflow: visible; } svg text { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+  svg .grid { stroke: var(--grid); } svg .base { stroke: var(--axis); } svg .etq { fill: var(--ink-2); }
+  svg .crit { stroke: var(--warning); stroke-dasharray: 6 4; stroke-width: 1.5; } svg .emerg { stroke: var(--critical); stroke-dasharray: 6 4; stroke-width: 1.5; }
+  .dos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+  .log { font: 12px/1.5 ui-monospace, Consolas, monospace; color: var(--ink-2); max-height: 260px; overflow: auto; white-space: pre-wrap; margin: 0; }
+  @media (max-width: 1000px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 700px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dos { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Monitor MQTT · Cámara v2 (pruebas en casa)</h1>
+      <p class="sub">Lee los mensajes que el ESP32 publica en el broker y le manda comandos por MQTT.</p>
+    </div>
+    <div class="reloj" id="reloj">--:--:--</div>
+  </header>
+
+  <section class="card">
+    <div class="fila">
+      <label for="broker">Broker</label><input id="broker" value="wss://broker.hivemq.com:8884/mqtt">
+      <label for="prefijo">Prefijo</label><input id="prefijo" value="casa-camara-v2-gmp4h7mu">
+      <label for="clave">Clave</label><input id="clave" type="password" value="34M6DP">
+      <button class="primario" id="btn-conectar">Conectar</button>
+    </div>
+    <p class="nota"><span class="lbl">Este navegador</span><span class="estado" id="conexion"><span class="icono warning">!</span><span>Sin conectar</span></span>
+      <span id="sesion" style="margin-left:12px"></span></p>
+    <p class="nota"><span class="lbl">ESP32</span><span class="estado" id="esp"><span class="icono warning">!</span><span>Sin información todavía</span></span>
+      <span id="esp-det" style="margin-left:12px"></span></p>
+  </section>
+
+  <section class="tiles">
+    <div class="card tile"><div class="t">Temperatura</div><div class="v" id="v-t">–</div></div>
+    <div class="card tile"><div class="t">Humedad relativa</div><div class="v" id="v-h">–</div><div class="estado" id="e-h"></div></div>
+    <div class="card tile"><div class="t">Secador (ventiladores)</div><div class="v" id="v-f">–</div><div class="nota">Actúa sobre 53 %HR</div></div>
+    <div class="card tile"><div class="t">Humidificador</div><div class="v" id="v-u">–</div><div class="nota">Actúa bajo 50 %HR</div></div>
+    <div class="card tile"><div class="t">Modo del ESP32</div><div class="v" id="v-m" style="font-size:22px">–</div></div>
+    <div class="card tile"><div class="t">IA: humedad en 10 min</div><div class="v" id="v-p">–</div><div class="nota" id="n-p">Solo observa, no controla</div></div>
+  </section>
+
+  <section class="card">
+    <h2>Comandos por MQTT</h2>
+    <div class="fila">
+      <button class="cmd primario" data-cmd="AUTO">Automático</button>
+      <button class="cmd" data-cmd="PRUEBA">Prueba de actuadores</button>
+      <span class="sep"></span>
+      <button class="cmd" data-cmd="FAN 100">Ventiladores 100 %</button>
+      <button class="cmd" data-cmd="FAN 50">Ventiladores 50 %</button>
+      <button class="cmd" data-cmd="FAN 0">Ventiladores 0 %</button>
+      <span class="sep"></span>
+      <button class="cmd" data-cmd="HUM 100">Humidificador ON</button>
+      <button class="cmd" data-cmd="HUM 0">Humidificador OFF</button>
+      <button class="cmd" data-cmd="SINAGUA">Sin agua</button>
+      <button class="cmd" data-cmd="CONAGUA">Con agua</button>
+      <button class="cmd" data-cmd="IA">Estado de la IA</button>
+      <button class="cmd" data-cmd="RED">Estado de la red</button>
+      <span class="sep"></span>
+      <button class="cmd peligro" data-cmd="DETENER">Apagar todo</button>
+    </div>
+    <p class="nota">Se publica "&lt;COMANDO&gt; &lt;CLAVE&gt;" en <code id="t-cmd">…/comandos</code>. La respuesta del ESP32 aparece en "Mensajes del ESP32".</p>
+  </section>
+
+  <section class="card">
+    <div class="fila" style="justify-content:space-between">
+      <h2>Humedad relativa (%) · óptimo 50–53 %</h2>
+      <div class="rangos" role="group" aria-label="Rango de tiempo">
+        <button data-min="15">15 min</button><button data-min="60" aria-pressed="true">1 h</button>
+        <button data-min="360">6 h</button><button data-min="0">Todo</button>
+      </div>
+    </div>
+    <p class="nota">Banda verde: óptimo 50–53 % · naranjo: crítico 48 % y 55 % · rojo: emergencia 45 %<br>
+      Línea punteada: predicción de la IA, dibujada 10 min adelante. Si acierta, la línea azul pasa por encima de ella 10 min después.</p>
+    <svg id="g-hum" height="220" aria-label="Humedad"></svg>
+  </section>
+  <section class="card"><h2>Temperatura (°C)</h2><p class="nota">Banda verde: 17–23 °C (solo se monitorea)</p><svg id="g-temp" height="180" aria-label="Temperatura"></svg></section>
+  <section class="card"><h2>Actuadores (%)</h2><p class="nota">Verde: secador · morado: humidificador</p><svg id="g-act" height="150" aria-label="Actuadores"></svg></section>
+
+  <div class="dos">
+    <section class="card"><div class="fila" style="justify-content:space-between"><h2>Mensajes del ESP32</h2></div><pre class="log" id="log">Sin mensajes todavía.</pre></section>
+    <section class="card"><div class="fila" style="justify-content:space-between"><h2>Tráfico MQTT (últimos 25)</h2>
+      <button id="btn-csv">Descargar CSV</button></div><pre class="log" id="trafico">—</pre></section>
+  </div>
+</main>
+<script>
+const NIV = { optimo: [50, 53], critico: [48, 55], emergencia: 45 };
+const $ = (id) => document.getElementById(id);
+const f1 = (v) => v.toLocaleString("es-CL", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const hora = (d) => d.toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
+const hhmm = (d) => d.toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+
+let cliente = null, filas = [], trafico = [], eventos = [], rangoMin = 60, ultimoDato = 0;
+let espEstado = "", espDesde = null, espInfo = null;   // de <prefijo>/estado y de los últimos datos
+try {
+  for (const id of ["broker", "prefijo", "clave"]) { const v = localStorage.getItem("mq_" + id); if (v) $(id).value = v; }
+  filas = JSON.parse(localStorage.getItem("mq_filas") || "[]").map((f) => ({ ...f, t: new Date(f.t) }));
+} catch (e) {}
+const guardar = () => { try { localStorage.setItem("mq_filas", JSON.stringify(filas.slice(-20000))); } catch (e) {} };
+const prefijo = () => $("prefijo").value.trim().replace(/\/$/, "");
+
+// ---------------- MQTT ----------------
+function conectar() {
+  if (cliente) { cliente.end(true); cliente = null; }
+  for (const id of ["broker", "prefijo", "clave"]) try { localStorage.setItem("mq_" + id, $(id).value.trim()); } catch (e) {}
+  estado("warning", "Conectando al broker…");
+  cliente = mqtt.connect($("broker").value.trim(), { clientId: "monitor-" + Math.random().toString(16).slice(2, 10), reconnectPeriod: 3000, connectTimeout: 10000 });
+  cliente.on("connect", () => {
+    cliente.subscribe([prefijo() + "/datos", prefijo() + "/eventos", prefijo() + "/estado"]);
+    $("t-cmd").textContent = prefijo() + "/comandos";
+    estado("warning", "Conectado al broker, esperando datos del ESP32…");
+    render();
+  });
+  cliente.on("reconnect", () => estado("warning", "Reconectando al broker…"));
+  cliente.on("error", (e) => estado("critical", "Error MQTT: " + e.message));
+  cliente.on("message", (topic, payload, paquete) => {
+    const txt = payload.toString();
+    if (topic.endsWith("/estado")) {   // "conectado" o "desconectado" (este lo publica el broker si el ESP32 desaparece)
+      espEstado = txt.trim(); espDesde = paquete && paquete.retain ? null : new Date(); render(); return;
+    }
+    trafico.push(`${hora(new Date())}  ${topic}  ${txt}`); trafico = trafico.slice(-25);
+    $("trafico").textContent = trafico.slice().reverse().join("\n");
+    if (topic.endsWith("/datos")) {
+      try {
+        const d = JSON.parse(txt);
+        filas.push({ t: new Date(), temp: +d.temperatura, hum: +d.humedad, fan: +d.ventilador_pct || 0, humi: +d.humidificador_pct || 0, modo: d.modo || "",
+                     prev: d.humedad_prevista == null ? null : +d.humedad_prevista });
+        if ("humedad_prevista" in d) {
+          const p = d.humedad_prevista;
+          $("v-p").innerHTML = p == null ? "–" : `${(+p).toFixed(2)} <small>%HR</small>`;
+          $("n-p").textContent = p == null ? "Juntando 31 min de datos" : `${(p - d.humedad >= 0 ? "+" : "")}${(p - d.humedad).toFixed(2)} respecto a ahora · solo observa`;
+        }
+        if ("rssi" in d) espInfo = d;
+        ultimoDato = Date.now(); guardar(); render();
+      } catch (e) {}
+    } else if (topic.endsWith("/eventos")) {
+      eventos.push(`${hora(new Date())}  ${txt}`); eventos = eventos.slice(-100);
+      $("log").textContent = eventos.slice().reverse().join("\n");
+    }
+  });
+}
+function comando(cmd) {
+  if (!cliente || !cliente.connected) return;
+  const clave = $("clave").value.trim().toUpperCase();
+  if (cmd === "DETENER" && !confirm("¿Apagar ventiladores y humidificador?")) return;
+  cliente.publish(prefijo() + "/comandos", `${cmd} ${clave}`, { qos: 1 });
+  eventos.push(`${hora(new Date())}  > enviado: ${cmd}`); $("log").textContent = eventos.slice().reverse().join("\n");
+}
+
+// ---------------- Pantalla ----------------
+function estadoEn(id, nivel, texto) {
+  const el = $(id); el.replaceChildren();
+  const i = document.createElement("span"); i.className = "icono " + nivel; i.textContent = nivel === "good" ? "✓" : "!";
+  const s = document.createElement("span"); s.textContent = texto; el.append(i, s);
+}
+const estado = (nivel, texto) => estadoEn("conexion", nivel, texto);
+function dur(s) {
+  s = Math.round(s); if (s < 90) return s + " s";
+  const m = Math.round(s / 60); return m < 60 ? m + " min" : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")} min`;
+}
+const calidad = (r) => (r === 0 ? "sin WiFi" : r >= -67 ? "buena" : r >= -75 ? "regular" : "débil");
+// ¿El ESP32 tiene internet? Solo se puede saber si este navegador está conectado al broker.
+function renderEsp() {
+  const det = $("esp-det"), u = filas[filas.length - 1];
+  const ult = u ? `último dato a las ${hhmm(u.t)}` : "sin datos guardados";
+  det.textContent = "";
+  if (!(cliente && cliente.connected)) return estadoEn("esp", "warning", `No se sabe: este navegador no está conectado al broker (${ult})`);
+  const s = ultimoDato ? (Date.now() - ultimoDato) / 1000 : Infinity;
+  if (s < 35) {
+    estadoEn("esp", "good", "En línea, con internet");
+    if (espInfo) det.textContent = `Señal WiFi ${espInfo.rssi} dBm (${calidad(espInfo.rssi)}) · memoria libre ${espInfo.heap_kb} kB` +
+      ` · cortes de WiFi: ${espInfo.cortes_wifi} · encendido hace ${dur(espInfo.ms / 1000)}`;
+  } else if (espEstado === "desconectado") {
+    estadoEn("esp", "critical", `Sin internet o apagado${espDesde ? ": el broker lo perdió a las " + hhmm(espDesde) : ""} (${ult})`);
+  } else {
+    estadoEn("esp", s < 90 ? "warning" : "critical", ultimoDato ? `Sin datos hace ${dur(s)} (${ult})` : `Sin datos desde que abriste la página (${ult})`);
+  }
+}
+function nivelHum(h) {
+  if (h <= NIV.emergencia) return ["critical", "EMERGENCIA (≤ 45 %)"];
+  if (h <= NIV.critico[0]) return ["critical", "Crítico: baja (≤ 48 %)"];
+  if (h >= NIV.critico[1]) return ["critical", "Crítico: alta (≥ 55 %)"];
+  if (h < NIV.optimo[0]) return ["warning", "Preocupante: bajo 50 %"];
+  if (h > NIV.optimo[1]) return ["warning", "Preocupante: sobre 53 %"];
+  return ["good", "Óptimo (50–53 %)"];
+}
+function visibles() { return rangoMin ? filas.filter((f) => f.t >= Date.now() - rangoMin * 60000) : filas; }
+function render() {
+  const u = filas[filas.length - 1];
+  if (cliente && cliente.connected && ultimoDato) {
+    const s = (Date.now() - ultimoDato) / 1000;
+    s < 35 ? estado("good", `Recibiendo datos del ESP32 por MQTT (hace ${Math.round(s)} s)`) : estado("warning", `Conectado al broker, pero sin datos del ESP32 hace ${Math.round(s)} s`);
+  }
+  $("sesion").textContent = filas.length ? `${filas.length} lecturas guardadas en este navegador` : "";
+  renderEsp();
+  document.querySelectorAll(".cmd").forEach((b) => (b.disabled = !(cliente && cliente.connected)));
+  if (u) {
+    const val = (id, v, un) => $(id).replaceChildren(f1(v), Object.assign(document.createElement("small"), { textContent: " " + un }));
+    val("v-t", u.temp, "°C"); val("v-h", u.hum, "%");
+    const [n, txt] = nivelHum(u.hum); const e = $("e-h"); e.replaceChildren();
+    const i = document.createElement("span"); i.className = "icono " + n; i.textContent = n === "good" ? "✓" : "!";
+    e.append(i, document.createTextNode(" " + txt)); e.className = "estado";
+    $("v-f").textContent = u.fan ? u.fan + " %" : "Apagado"; $("v-u").textContent = u.humi ? u.humi + " %" : "Apagado"; $("v-m").textContent = u.modo || "–";
+  }
+  const d = visibles();
+  grafico($("g-hum"), d, [["hum", "var(--hum)"]], [50, 53], [[48, "crit", "Crítico 48 %"], [55, "crit", "Crítico 55 %"], [45, "emerg", "Emergencia 45 %"]], 220, null, true);
+  grafico($("g-temp"), d, [["temp", "var(--temp)"]], [17, 23], [], 180);
+  grafico($("g-act"), d, [["fan", "var(--fan)"], ["humi", "var(--humi)"]], null, [], 150, [0, 100]);
+}
+function grafico(svg, d, series, banda, lineas, H, fijo, conPrediccion) {
+  const NS = "http://www.w3.org/2000/svg", W = svg.clientWidth || 700, M = { l: 40, r: 50, t: 8, b: 22 };
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.replaceChildren();
+  const el = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); svg.append(e); return e; };
+  if (!d.length) { el("text", { x: W / 2, y: H / 2, "text-anchor": "middle" }).textContent = "Sin datos en este rango"; return; }
+  const ADELANTE = 10 * 60000;   // la predicción se dibuja en el momento al que se refiere
+  const pred = conPrediccion ? d.filter((f) => f.prev != null) : [];
+  const ahora = Date.now(), x1 = pred.length ? ahora + ADELANTE : ahora;
+  const x0 = rangoMin ? ahora - rangoMin * 60000 : Math.min(+d[0].t, ahora - 60000);
+  const vals = d.flatMap((p) => series.map(([k]) => p[k])).concat(banda || [], lineas.map((l) => l[0]), pred.map((f) => f.prev));
+  let lo = fijo ? fijo[0] : Math.floor(Math.min(...vals) - 1), hi = fijo ? fijo[1] : Math.ceil(Math.max(...vals) + 1);
+  const sx = (t) => M.l + (t - x0) / (x1 - x0) * (W - M.l - M.r), sy = (v) => M.t + (1 - (v - lo) / (hi - lo)) * (H - M.t - M.b);
+  for (let i = 0; i <= 4; i++) { const v = lo + (hi - lo) * i / 4; el("line", { class: "grid", x1: M.l, x2: W - M.r, y1: sy(v), y2: sy(v) });
+    el("text", { x: M.l - 6, y: sy(v) + 4, "text-anchor": "end" }).textContent = Math.round(v); }
+  for (let i = 0; i <= 5; i++) { const t = x0 + (x1 - x0) * i / 5; el("text", { x: sx(t), y: H - 4, "text-anchor": "middle" }).textContent = hhmm(new Date(t)); }
+  if (banda) el("rect", { x: M.l, y: sy(banda[1]), width: W - M.l - M.r, height: sy(banda[0]) - sy(banda[1]), fill: "var(--good)", "fill-opacity": .12 });
+  for (const [v, c, txt] of lineas) { el("line", { class: c, x1: M.l, x2: W - M.r, y1: sy(v), y2: sy(v) });
+    el("text", { class: "etq", x: W - M.r - 60, y: sy(v) - 4, "text-anchor": "end" }).textContent = txt; }
+  el("line", { class: "base", x1: M.l, x2: W - M.r, y1: H - M.b, y2: H - M.b });
+  if (pred.length) {
+    el("line", { class: "grid", x1: sx(ahora), x2: sx(ahora), y1: M.t, y2: H - M.b });
+    el("text", { class: "etq", x: sx(ahora) - 4, y: M.t + 12, "text-anchor": "end" }).textContent = "ahora";
+    let p = ""; pred.forEach((f, i) => { p += (i && f.t - pred[i - 1].t < 60000 ? "L" : "M") + sx(+f.t + ADELANTE).toFixed(1) + "," + sy(f.prev).toFixed(1); });
+    el("path", { d: p, fill: "none", stroke: "var(--ink-2)", "stroke-width": 2, "stroke-dasharray": "5 4" });
+    const u = pred[pred.length - 1];
+    el("text", { x: sx(+u.t + ADELANTE) + 7, y: sy(u.prev) + 4, fill: "var(--ink-2)" }).textContent = "IA " + f1(u.prev);
+  }
+  for (const [k, color] of series) {
+    let p = ""; d.forEach((f, i) => { p += (i && f.t - d[i - 1].t < 60000 ? "L" : "M") + sx(+f.t).toFixed(1) + "," + sy(f[k]).toFixed(1); });
+    el("path", { d: p, fill: "none", stroke: color, "stroke-width": 2, "stroke-linejoin": "round" });
+    const u = d[d.length - 1]; el("circle", { cx: sx(+u.t), cy: sy(u[k]), r: 4, fill: color });
+    el("text", { x: sx(+u.t) + 7, y: sy(u[k]) + 4, fill: "var(--ink)" }).textContent = fijo ? u[k] + " %" : f1(u[k]);
+  }
+}
+function csv() {
+  const p = (n) => String(n).padStart(2, "0"), fecha = (d) => `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+  const txt = ["fecha_hora,temperatura,humedad,ventilador_pct,humidificador_pct,modo"].concat(filas.map((f) => [fecha(f.t), f.temp, f.hum, f.fan, f.humi, f.modo].join(","))).join("\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt + "\n"], { type: "text/csv" }));
+  a.download = `mqtt_casa_${fecha(new Date()).replace(/[-:T]/g, "").slice(0, 12)}.csv`; document.body.append(a); a.click(); a.remove();
+}
+
+$("btn-conectar").addEventListener("click", conectar);
+$("btn-csv").addEventListener("click", csv);
+document.querySelectorAll(".cmd").forEach((b) => b.addEventListener("click", () => comando(b.dataset.cmd)));
+document.querySelectorAll(".rangos button").forEach((b) => b.addEventListener("click", () => {
+  document.querySelectorAll(".rangos button").forEach((o) => o.setAttribute("aria-pressed", o === b ? "true" : "false"));
+  rangoMin = +b.dataset.min; render();
+}));
+window.addEventListener("resize", render);
+setInterval(() => { $("reloj").textContent = hora(new Date()); }, 1000);
+setInterval(render, 5000);
+if (typeof mqtt === "undefined") estado("critical", "No se pudo cargar la librería MQTT (¿sin internet?)"); else conectar();
+render();
+</script>
+</body>
+</html>

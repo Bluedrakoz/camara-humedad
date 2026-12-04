@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cámara de humedad</title>
+<meta name="description" content="Humedad y temperatura en vivo de una cámara de microclima para objetos de museo, con la humedad ajustada al material que guarda.">
+<link rel="stylesheet" href="estilo.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mqtt/5.10.1/mqtt.min.js"></script>
+<script type="module" src="publico.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Cámara de humedad</h1>
+      <p class="sub" id="sub-banda">Microclima para objetos de museo · cargando la banda de humedad…</p>
+    </div>
+    <div id="estado" class="pildora" role="status"><span class="punto"></span><span>Cargando…</span></div>
+  </header>
+
+  <p class="aviso" id="aviso-ia" role="alert" hidden>⚠️ La IA avisa que la humedad podría salir del rango <span id="aviso-rango">50–53 %</span> en los próximos 10 minutos.</p>
+
+  <section class="tiles">
+    <div class="card tile">
+      <div class="t">Humedad relativa</div>
+      <div class="v" id="v-hum">–</div>
+      <span class="etiqueta off" id="e-hum">–</span>
+      <div class="d" id="d-prev"></div>
+    </div>
+    <div class="card tile">
+      <div class="t">Temperatura</div>
+      <div class="v" id="v-temp">–</div>
+      <div class="d" id="d-temp">Solo se mide; no se controla</div>
+    </div>
+    <div class="card tile">
+      <div class="t">Sílica (secante)</div>
+      <div class="semaforo">
+        <div class="luces" aria-hidden="true"><span class="luz rojo"></span><span class="luz amarillo"></span><span class="luz verde"></span></div>
+        <div><div class="v" id="v-sil">–</div><div class="d" id="d-sil"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="fila entre">
+      <h2>Humedad relativa (%)</h2>
+      <div class="rangos" role="group" aria-label="Rango del gráfico">
+        <button data-h="6" aria-pressed="true">6 h</button><button data-h="24" aria-pressed="false">24 h</button><button data-h="168" aria-pressed="false">7 días</button>
+      </div>
+    </div>
+    <p class="nota" id="nota-banda">Franja verde: rango óptimo · líneas naranjas: límites críticos</p>
+    <svg id="g-hum" height="240" role="img" aria-label="Gráfico de humedad relativa"></svg>
+    <h2 style="margin-top:16px">Temperatura (°C)</h2>
+    <svg id="g-temp" height="150" role="img" aria-label="Gráfico de temperatura"></svg>
+  </section>
+
+  <section class="card">
+    <h2>Descargar datos</h2>
+    <p class="nota">Cada fila es el promedio del intervalo, en hora de Chile. Hay datos de los últimos 30 días.</p>
+    <div class="fila atajos" style="margin-top:10px">
+      <button data-atajo="0">Hoy</button><button data-atajo="6">Últimos 7 días</button><button data-atajo="29">Últimos 30 días</button>
+    </div>
+    <div class="descarga">
+      <label>Desde <input type="date" id="desde"></label>
+      <label>Hasta <input type="date" id="hasta"></label>
+      <label>Intervalo
+        <select id="cada">
+          <option value="1m">1 minuto</option><option value="5m">5 minutos</option>
+          <option value="10m" selected>10 minutos</option><option value="1h">1 hora</option>
+        </select>
+      </label>
+      <button class="primario" id="btn-ver">Ver tabla</button>
+    </div>
+    <p class="nota" id="info-tabla" aria-live="polite"></p>
+    <div class="fila" style="margin-top:8px">
+      <button id="btn-xlsx" disabled>Descargar Excel</button>
+      <button id="btn-csv" disabled>Descargar CSV</button>
+    </div>
+    <div class="tabla" id="tabla" hidden>
+      <table>
+        <thead><tr><th>Fecha</th><th>Hora</th><th>Temperatura (°C)</th><th>Humedad (%)</th><th>Estado</th></tr></thead>
+        <tbody id="filas"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>Sensor SHT31 cada 10 s · Proyecto de título</footer>
+</main>
+</body>
+</html>
