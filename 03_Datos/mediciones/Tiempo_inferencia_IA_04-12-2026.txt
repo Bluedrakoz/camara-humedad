@@ -1,0 +1,22 @@
+TIEMPO DE INFERENCIA DE LA IA EN EL ESP32-S3 · 04-12-2026 (hora de Chile, UTC-3)
+==============================================================================
+Cómo se mide: el firmware toma micros() justo antes y justo después de interprete->Invoke()
+(maqueta_mqtt_ia.ino, función de la predicción). Solo cuenta la red; no incluye armar la entrada.
+El resultado sale en el evento "IA: ... Inferencia N us", por MQTT (tópico de eventos) y por el monitor serie.
+Los eventos MQTT NO se guardan en InfluxDB: estas líneas se copiaron de lo que llegó al PC.
+Programa: IA v2 (salida tanh x4, rango 90 %), cargado el 30-11. Una inferencia por minuto.
+
+EVENTOS RECIBIDOS (tal cual)
+14:01:00  IA: ahora 49.47 %HR, en 10 min se espera 49.63 %HR (+0.16, rango 48.99 a 50.27). Inferencia 888 us
+14:06:00  IA: ahora 49.29 %HR, en 10 min se espera 50.26 %HR (+0.97, rango 49.62 a 50.90). Inferencia 890 us
+14:11:00  IA: ahora 49.17 %HR, en 10 min se espera 50.54 %HR (+1.38, rango 49.90 a 51.19). Inferencia 886 us
+
+RESULTADO
+- Promedio 888 µs (0,89 ms) · mínimo 886 · máximo 890 (3 mediciones).
+- Varía muy poco porque la red hace siempre las mismas operaciones.
+- Una inferencia por minuto: 0,888 ms cada 60 s = 0,0015 % del tiempo del procesador.
+
+MEDICIÓN ANTERIOR (para no confundirlas)
+30-11 02:50:44  IA: ahora 50.50 %HR, en 10 min se espera 50.39 %HR (-0.11). Inferencia 851 us
+- Fue con el programa anterior (IA v1, sin rango de confianza), antes de cargar la IA v2 ese mismo día a las 04:07.
+- La cifra vigente es la del 04-12: 888 µs.

@@ -18,7 +18,7 @@ con un rango de confianza del 90 %. Los datos van a **InfluxDB Cloud** y se ven 
 | `04_Pagina_web` | Página en Cloudflare Pages + Functions, bots de Telegram y WhatsApp, alertas y pruebas |
 | `05_Caja_v3` | Diseño de la caja: generadores de cortes láser (DXF), planos técnicos (`planos_v3`) y torre de humidificación |
 | `06_Herramientas_PC` | Plantilla de `config.ini`, monitor web, puente USB → MQTT y respaldo de InfluxDB |
-| `07_Documentos` | Informe, matemática del sistema, la IA explicada, materiales y fórmulas, papers, comparación con museos y simulación |
+| `07_Documentos` | Informe, matemática del sistema, la IA explicada, materiales y fórmulas, papers, comparación con museos y simulación. Resumen técnico completo del 27-11 al 08-12: `Resumen_tecnico_completo_27-11_a_08-12.pdf` (y `.docx`) |
 
 ## Humedad según el material
 
