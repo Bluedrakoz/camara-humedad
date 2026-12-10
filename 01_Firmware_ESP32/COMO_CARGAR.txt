@@ -7,7 +7,7 @@ QUÉ SUBIR
     modelo.h              IA v2 (rango 90 % + alerta)
     secretos.h            clave de firma de comandos (NO compartir; lo crea 04_Pagina_web/herramientas/generar_secretos_h.py)
     credenciales.h        WiFi e InfluxDB (NO compartir; copiar credenciales.ejemplo.h y llenarlo)
-  Usa 85 % de la flash y 19 % de la RAM.
+  Usa 86 % de la flash y 19 % de la RAM.
 
 PASOS
   1. Conecta el ESP32 al PC con el cable USB.
