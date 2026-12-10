@@ -26,7 +26,8 @@ Resultados en la carpeta "resultados":
     tensorboard\               registro de cada entrenamiento para TensorBoard
 
 Ver el entrenamiento en TensorBoard (la app de TensorFlow para mirar cómo aprende la red):
-    doble clic en ver_entrenamiento.bat  -> se abre http://localhost:6006 en el navegador
+    python -m tensorboard.main --logdir resultados/tensorboard --port 6006
+    y abrir http://localhost:6006 en el navegador
     (si sale en blanco, espera unos segundos y recarga la página).
     - Pestaña Time Series o Scalars:
         1_error_medio_en_HR      error en %HR época por época: entrenamiento, validacion y modelo_tonto

@@ -7,7 +7,7 @@ el ESP32 por WiFi:
     <prefijo>/eventos   avisos del ESP32
 y reenvía al ESP32 los comandos que lleguen a <prefijo>/comandos con el formato "<COMANDO> <CLAVE>".
 
-Ejecutar: doble clic en iniciar_puente.bat  (o en VS Code: Run Python File).  Ctrl+C para terminar.
+Ejecutar: python puente_usb_mqtt.py  (o en VS Code: Run Python File).  Ctrl+C para terminar.
 Cierra antes el Monitor Serie del Arduino IDE: el puerto lo puede usar un solo programa.
 """
 import configparser

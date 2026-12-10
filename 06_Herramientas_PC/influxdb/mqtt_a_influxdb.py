@@ -4,7 +4,7 @@ MQTT -> InfluxDB
 Se suscribe a <prefijo>/datos (lo que publica el ESP32 o el puente USB) y guarda cada lectura en
 InfluxDB Cloud. Los datos se mandan en lotes cada 10 s; si se corta internet quedan en cola.
 
-Ejecutar: doble clic en iniciar_influxdb.bat  (o en VS Code: Run Python File).  Ctrl+C para terminar.
+Ejecutar: python mqtt_a_influxdb.py  (o en VS Code: Run Python File).  Ctrl+C para terminar.
 Prueba rápida de la cuenta (escribe un solo punto, sin MQTT):  python mqtt_a_influxdb.py --prueba
 """
 import configparser
