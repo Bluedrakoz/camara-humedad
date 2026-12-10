@@ -1,0 +1,7 @@
+Reproducción del ESP32: diferencia media |PC - ESP32| = 0.115 %HR (mediana 0.033) en 5453 minutos
+
+material       banda   min     h | sin cambio | red actual  sesgo  rango alertas | red corrida  sesgo  rango alertas
+metales       25-35    425  31.3 |      0.329 |  2.194 (-567 %)  +2.19     3%       0 |  0.354 (  -8 %)  +0.03    91%       0 |
+fotografías   30-40    528  40.5 |      0.259 |  0.495 ( -91 %)  -0.09    94%       2 |  0.443 ( -71 %)  -0.43    76%       0 |
+textiles      45-55   1960  49.7 |      0.274 |  0.781 (-185 %)  +0.70    48%       0 |  0.270 (  +1 %)  +0.04    97%       0 |
+pergamino     50-60   2540  54.4 |      0.557 |  0.921 ( -65 %)  -0.76    55%       0 |  0.472 ( +15 %)  +0.14    90%       0 |

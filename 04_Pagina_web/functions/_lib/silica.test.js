@@ -62,6 +62,14 @@ test("sílica cambiada pero después vuelve a secar 70 min → rojo", () => {
   assert.equal(semaforoSilica(f, { cambioMs: f[0].t }).color, "rojo");
 });
 
+test("secando hace pocos minutos (sin secados antes) → lo dice, no «sin secados recientes»", () => {
+  const f = apertura(0).slice(0, 30);
+  for (let i = 0; i < 5; i++) f.push({ t: f[29].t + (i + 1) * MIN, hum: 53 - i / 10, fan: 65 });
+  const s = semaforoSilica(f, { cambioMs: f[0].t });
+  assert.equal(s.color, "verde");
+  assert.match(s.texto, /secando hace 5 min/);
+});
+
 test("sin filas → sin_datos", () => {
   assert.equal(semaforoSilica([]).color, "sin_datos");
 });

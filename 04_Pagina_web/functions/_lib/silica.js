@@ -39,7 +39,7 @@ export function semaforoSilica(filas, { amarillo = 30, rojo = 60, cambioMs = nul
   const ultimo = [...ciclos].reverse().find((c) => !c.abierto) || null;
   const um = ultimo ? ultimo.minutos : null, am = actual ? actual.minutos : null;
   const peor = Math.max(um ?? 0, am ?? 0);
-  const detalle = am != null && am >= (um ?? 0) && am >= amarillo ? `secando hace ${am} min`
+  const detalle = am != null && am >= (um ?? 0) ? `secando hace ${am} min`
     : um != null ? `último secado ${um} min` : "sin secados recientes";
   const color = peor > rojo ? "rojo" : peor >= amarillo ? "amarillo" : "verde";
   const palabra = { rojo: "cambiarla", amarillo: "revisar pronto", verde: "bien" }[color];

@@ -589,9 +589,13 @@ int8_t cuantizar(float x, int j) {
 }
 
 float predecir() {
+  // La red se entrenó solo con la banda 50-53 (centro 51,5). Con otra banda se le entrega la HR corrida a ese
+  // centro: los umbrales quedan a la misma distancia del centro y la red ve el ciclo que conoce. Con 50-53 la
+  // corrección es 0. Probado con datos del 04 al 07-12 en 02_IA/probar_hr_relativa.py.
+  float corrHR = 51.5f - (bandaMin + bandaMax) / 2;
   for (int i = 0; i < MODELO_VENTANA; i++) {
     const Minuto& m = hist[i + 1];
-    float v[5] = { m.t, m.h, m.fan, m.hum, m.h - hist[i].h };
+    float v[5] = { m.t, m.h + corrHR, m.fan, m.hum, m.h - hist[i].h };
     for (int j = 0; j < MODELO_VARIABLES; j++) entradaIA->data.int8[i * MODELO_VARIABLES + j] = cuantizar(v[j], j);
   }
   unsigned long t0 = micros();

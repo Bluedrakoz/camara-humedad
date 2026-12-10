@@ -1,0 +1,68 @@
+Prueba de sílica 07-12-2026: 302 g secos en 7 bolsas (horneadas hace unas semanas, guardadas en su bolsa original dentro de una caja; no al vacío).
+Se sacaron todas las bolsas anteriores (incluidas las usadas de 30 g y 56 g).
+Bolsas (g): 20, 50, 44, 38, 44, 56, 50.
+Rack del secador: arriba 20 + 50 + 44 = 114 g · medio 38 + 44 = 82 g · abajo 50 + 56 = 106 g.
+Sílica puesta ~14:45 (hora de Chile, según el aviso del usuario a las 14:48). Banda prevista: metales 25–35 %.
+Estimación previa (Fórmula 6, NO medida): piso ~13 % con sílica seca (S supuesto 10 %); el firmware deja de secar bajo 30,5 %.
+Registro automático (HR cada 10 min, lectura de InfluxDB):
+Vigilancia iniciada 07-12 14:49 · sílica puesta 07-12 14:45 · banda máx. 35 % · fin al salir de la banda, al estabilizarse (3 h sin bajar 0,2 %) o a las 10-12 14:45
+07-12 14:50  HR 43.21 %  T 24.8 °C  ventilador 100 %  metales
+07-12 15:00  HR 32.15 %  T 25.1 °C  ventilador 59 %  metales
+HITO: desde 07-12 14:51 la HR quedó 10 min seguidos bajo 40 % (0 h 06 min desde la sílica)
+HITO: desde 07-12 14:52 la HR quedó 10 min seguidos bajo 38 % (0 h 07 min desde la sílica)
+HITO: desde 07-12 14:52 la HR quedó 10 min seguidos bajo 36 % (0 h 07 min desde la sílica)
+HITO: desde 07-12 14:53 la HR quedó 10 min seguidos bajo 35 % (0 h 08 min desde la sílica)
+07-12 15:10  HR 30.87 %  T 25.3 °C  ventilador 44 %  metales
+07-12 15:20  HR 30.60 %  T 25.4 °C  ventilador 0 %  metales
+07-12 15:30  HR 31.27 %  T 25.5 °C  ventilador 0 %  metales
+07-12 15:40  HR 30.65 %  T 25.5 °C  ventilador 0 %  metales
+07-12 15:50  HR 31.07 %  T 25.6 °C  ventilador 0 %  metales
+07-12 16:00  HR 31.07 %  T 25.7 °C  ventilador 0 %  metales
+07-12 16:10  HR 30.77 %  T 25.7 °C  ventilador 0 %  metales
+07-12 16:20  HR 30.36 %  T 25.8 °C  ventilador 0 %  metales
+07-12 16:30  HR 31.23 %  T 25.8 °C  ventilador 0 %  metales
+07-12 16:40  HR 30.68 %  T 25.8 °C  ventilador 0 %  metales
+07-12 16:50  HR 31.26 %  T 25.8 °C  ventilador 0 %  metales
+07-12 17:00  HR 30.47 %  T 25.8 °C  ventilador 0 %  metales
+07-12 17:10  HR 31.16 %  T 25.9 °C  ventilador 0 %  metales
+07-12 17:20  HR 31.25 %  T 25.8 °C  ventilador 0 %  metales
+07-12 17:30  HR 31.29 %  T 25.8 °C  ventilador 0 %  metales
+07-12 17:40  HR 31.37 %  T 25.7 °C  ventilador 0 %  metales
+07-12 17:50  HR 31.49 %  T 25.6 °C  ventilador 0 %  metales
+07-12 18:00  HR 31.48 %  T 25.6 °C  ventilador 0 %  metales
+07-12 18:10  HR 27.33 %  T 25.6 °C  ventilador 100 %  prueba
+Fase 1 (metales 25–35 %), resumen medido: 54 → 30,5 % en 26 min (14:50–15:15); bajo 36 % a los 7 min. Después se mantuvo
+entre 30,3 y 31,5 % con pulsos de ventilador de ~1 min cada ~10 min (8 min encendido entre 16:00 y 18:00). T 25–26 °C.
+Fase 2 (18:03): material "prueba" con banda 20–22 % para buscar el piso (ventiladores al 100 % hasta llegar o estancarse).
+A las 18:12 iba en 27,26 % (bajando ~0,05 %/min). Fin = 3 h sin bajar más de 0,2 % (mínimo 4 h desde el cambio).
+Vigilancia iniciada 07-12 18:13 · sílica puesta 07-12 18:03 · banda máx. 22 % · fin al salir de la banda, al estabilizarse (3 h sin bajar 0,2 %) o a las 08-12 18:03
+07-12 18:10  HR 27.30 %  T 25.6 °C  ventilador 100 %  prueba
+HITO: desde 07-12 18:04 la HR quedó 10 min seguidos bajo 40 % (0 h 01 min desde la sílica)
+HITO: desde 07-12 18:04 la HR quedó 10 min seguidos bajo 38 % (0 h 01 min desde la sílica)
+HITO: desde 07-12 18:04 la HR quedó 10 min seguidos bajo 36 % (0 h 01 min desde la sílica)
+07-12 18:20  HR 30.86 %  T 25.8 °C  ventilador 0 %  metales
+07-12 18:30  HR 30.43 %  T 25.7 °C  ventilador 0 %  metales
+07-12 18:40  HR 30.55 %  T 25.7 °C  ventilador 40 %  metales
+07-12 18:50  HR 31.46 %  T 25.6 °C  ventilador 0 %  metales
+07-12 19:00  HR 31.34 %  T 25.6 °C  ventilador 0 %  metales
+07-12 19:10  HR 31.15 %  T 25.6 °C  ventilador 0 %  metales
+07-12 19:20  HR 31.11 %  T 25.5 °C  ventilador 0 %  metales
+07-12 19:30  HR 31.12 %  T 25.3 °C  ventilador 0 %  metales
+07-12 19:40  HR 31.06 %  T 25.2 °C  ventilador 0 %  metales
+07-12 19:50  HR 30.96 %  T 25.1 °C  ventilador 0 %  metales
+07-12 20:00  HR 30.85 %  T 25.0 °C  ventilador 0 %  metales
+07-12 20:10  HR 30.50 %  T 24.9 °C  ventilador 0 %  metales
+07-12 20:20  HR 30.54 %  T 24.7 °C  ventilador 0 %  metales
+07-12 20:30  HR 30.55 %  T 24.5 °C  ventilador 0 %  metales
+07-12 20:40  HR 30.58 %  T 24.2 °C  ventilador 0 %  metales
+07-12 20:50  HR 30.52 %  T 24.0 °C  ventilador 0 %  metales
+07-12 21:00  HR 31.49 %  T 23.9 °C  ventilador 0 %  metales
+07-12 21:10  HR 31.36 %  T 23.7 °C  ventilador 0 %  metales
+07-12 21:20  HR 31.37 %  T 23.5 °C  ventilador 0 %  metales
+Nota 18:16: la HR subió de 27,5 a 31,0 % en 1 min al volver a metales SIN abrir la tapa (confirmado por el usuario; única apertura del día ~14:40–14:48). Posible efecto del aire seco sobre el sensor mientras soplan los ventiladores [interpretación].
+07-12 21:30  HR 31.27 %  T 23.4 °C  ventilador 0 %  metales
+07-12 21:40  HR 31.12 %  T 23.2 °C  ventilador 0 %  metales
+07-12 21:50  HR 30.83 %  T 23.1 °C  ventilador 0 %  metales
+07-12 22:00  HR 30.49 %  T 22.9 °C  ventilador 0 %  metales
+FIN: no entró a la banda. La HR lleva 3 h sin bajar más de 0,2 %: piso 27.22 % (07-12 18:13, 0 h 10 min desde la sílica). Última 30.98 %.
+Nota (07-12, revisión): 27,22 % NO es el piso de la sílica. La banda de prueba 20–22 % se cortó a las 18:15 (se volvió a metales) con la HR todavía bajando 0,03–0,05 %/min; el vigilante cerró por la regla de «3 h sin bajar», que con la banda de metales siempre se cumple. Piso real: ≤ 27,2 % [sin determinar].
