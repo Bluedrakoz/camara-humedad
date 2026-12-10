@@ -18,7 +18,7 @@ con un rango de confianza del 90 %. Los datos van a **InfluxDB Cloud** y se ven 
 | `04_Pagina_web` | Página en Cloudflare Pages + Functions, bots de Telegram y WhatsApp, alertas y pruebas |
 | `05_Caja_v3` | Caja: planos técnicos (`planos_v3`), cortes láser en DXF (`cortes_laser`), torre de humidificación (`torre_humidificacion`) y guías de armado (`guias_armado`) |
 | `06_Herramientas_PC` | Plantilla de `config.ini`, monitor web, puente USB → MQTT y respaldo de InfluxDB |
-| `07_Documentos` | Matemática del sistema, la IA y el bot explicados, materiales y fórmulas, papers, diagramas del informe en draw.io (`Diagramas_flujo`), comparación con museos y simulación |
+| `07_Documentos` | **Informe final** en Word y PDF (`Informe_final`), matemática del sistema, la IA y el bot explicados, materiales y fórmulas, papers, diagramas del informe en draw.io (`Diagramas_flujo`), comparación con museos y simulación |
 
 ## Humedad según el material
 
@@ -35,6 +35,7 @@ Las claves **no se suben** (ver `.gitignore`):
 2. Copiar `01_Firmware_ESP32/maqueta_mqtt_ia/credenciales.ejemplo.h` como `credenciales.h` (WiFi e InfluxDB).
 3. `python 04_Pagina_web/herramientas/generar_secretos_h.py` crea `secretos.h` (clave de firma de los comandos).
 4. Página: ver `04_Pagina_web/LEEME.md` (secretos de Cloudflare con `herramientas/subir_secretos.py`).
+5. Herramientas del PC (puente USB, MQTT → InfluxDB, respaldos): `python -m pip install -r 06_Herramientas_PC/requirements.txt`.
 
 ESP32: Arduino IDE con la placa **ESP32S3 Dev Module** y **USB CDC On Boot: Enabled**. Librerías: Adafruit SHT31,
 PubSubClient y Chirale_TensorFlowLite.

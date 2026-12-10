@@ -18,7 +18,7 @@ Los secretos **nunca** van en `public/`. Están en `config.ini` (sección `[web]
 ## Probar en el PC
 
 1. `python herramientas/armar_dev_vars.py` crea `.dev.vars`. En el PC sirven las mismas cuentas, más una cuenta "prueba" que usa `probar_admin.mjs`.
-2. Doble clic en `iniciar_local.cmd` y abrir http://127.0.0.1:8788
+2. `npx wrangler pages dev --port 8788 --ip 127.0.0.1` y abrir http://127.0.0.1:8788
 3. Pruebas:
    - `node --test "functions/**/*.test.js"`
    - `node herramientas/probar_admin.mjs`, con el servidor local abierto.
@@ -54,4 +54,4 @@ En la web sirven las mismas cuentas de `[web] usuarios`. La cuenta "prueba" exis
   1. App en developers.facebook.com con WhatsApp. Copiar a `config.ini [whatsapp]`: `token`, `phone_id` y `app_secret`.
   2. `python herramientas/configurar_whatsapp.py`: revisa el token, sube los secretos, publica y deja copiada la palabra de verificación.
   3. En Meta → WhatsApp → Configuración → Webhook: URL `https://camara-humedad.pages.dev/api/whatsapp`, token de verificación Ctrl+V, y suscribir "messages".
-- Probar en el PC: `node herramientas/probar_bots.mjs`, con `iniciar_local.cmd` abierto. En el PC se usan claves de prueba; las reales solo están en Cloudflare.
+- Probar en el PC: `node herramientas/probar_bots.mjs`, con el servidor local abierto. En el PC se usan claves de prueba; las reales solo están en Cloudflare.

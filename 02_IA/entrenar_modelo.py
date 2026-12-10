@@ -53,7 +53,7 @@ EXCLUIR_EXTRA = [
 
 SALIDA = Path(__file__).resolve().parent / "resultados"
 SALIDA.mkdir(exist_ok=True)
-TENSORBOARD = SALIDA / "tensorboard"           # curvas de cada entrenamiento: abrir con ver_entrenamiento.bat
+TENSORBOARD = SALIDA / "tensorboard"           # curvas de cada entrenamiento: se abren con TensorBoard (ver LEEME.txt)
 shutil.rmtree(TENSORBOARD, ignore_errors=True)  # cada ejecución parte limpia
 try:
     import tensorboard  # noqa: F401  solo para saber si está instalado

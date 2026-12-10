@@ -16,6 +16,10 @@ config.ini
 *.mov
 *.avi
 
+# Accesos directos de Windows
+*.bat
+*.cmd
+
 # Herramientas y temporales
 node_modules/
 .wrangler/
