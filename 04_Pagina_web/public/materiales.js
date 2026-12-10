@@ -127,14 +127,10 @@ export function porcentajeDentro(filas, min, max) {
   return v.length ? (100 * v.filter((f) => f.hum >= min && f.hum <= max).length) / v.length : null;
 }
 
-// Fórmula 6: sílica necesaria (estimado)
-// Modelo de fuga: entra humedad por las rendijas (proporcional a O − HR) y la sílica saca (proporcional a sus gramos
-// y a HR − S). Se equilibran en   piso(m) = S + (O − S) / (1 + ρ·m)   →   m = [(O − S)/(meta − S) − 1] / ρ
-// m = gramos de sílica, meta = centro de la banda, O = HR de la pieza, S = HR más baja que puede dejar esa sílica.
-// Ajustado con la prueba de metales del 03→04-12-2026 (ventilador 100 %): 30 g → 41,4 %; 30 g + 56 g = 86 g → 37,3 %.
-// Con la pieza a ~53 % da S = 33,6 % (con 50–56 % da 33–34 %: la sílica usada ya estaba cargada) y ρ = 0,0498 por gramo.
-// Más de 86 g es extrapolar (no se midió). S_HORNO = sílica recién regenerada en el horno: supuesto de ~10 % (no medido).
-// Es un estimado: repetir la prueba cuando cambie la sílica o la caja.
+// Fórmula 6: sílica necesaria (estimado). La humedad que entra por las rendijas (∝ O − HR) y la que saca la sílica
+// (∝ m · (HR − S)) se igualan en  piso(m) = S + (O − S) / (1 + ρ·m)  →  m = [(O − S)/(meta − S) − 1] / ρ
+// m = gramos, meta = centro de la banda, O = HR de la pieza, S = HR más baja que deja esa sílica.
+// S y ρ salen de la prueba con sílica usada del 03→04-12 (30 g y 86 g). Sobre 86 g es extrapolar; S_HORNO es supuesto.
 export const SILICA = { O: 53, S: 33.6, S_HORNO: 10, rho: 0.0498, BOLSA: 56, MEDIDO: 86, MAX: 450,
   prueba: "prueba de metales 03→04-12-2026: 30 g → 41,4 %; 30 g + 56 g = 86 g → 37,3 %" };
 export const pisoConGramos = (m, S = SILICA.S, O = SILICA.O, rho = SILICA.rho) => S + (O - S) / (1 + rho * m);

@@ -1,25 +1,17 @@
 /*
- * Cámara de humedad para objetos de museo · ESP32-S3 (core 3.x) + sensor SHT31
+ * Cámara de humedad para objetos de museo · ESP32-S3 (core 3.x) + SHT30 (se lee con la librería Adafruit SHT31)
  *
- *  - Cada 10 s lee T° y %HR y mantiene la banda de HR del material guardado (por defecto 50-53 %HR):
- *      %HR > 53 -> secador (2 ventiladores con sílica, PWM proporcional) hasta %HR <= 52
- *      %HR < 50 -> humidificador proporcional en ventanas de 20 s hasta %HR >= 51
- *    Con otro material los umbrales salen de su banda (comando BANDA). Nunca seca y humidifica a la vez.
- *    La T° solo se vigila (alarma fuera de 17-23 °C).
- *  - Por USB imprime una línea por muestra: DATA,ms,temperatura,humedad,ventilador_pct,humidificador_pct,modo
- *  - Comandos (Monitor Serie sin firma; MQTT firmado):
- *      AUTO | PRUEBA | DETENER | FAN <0-100> | HUM <0-100> | SINAGUA | CONAGUA
- *      BANDA [<min> <max> <material>] | IA (estado de la predicción) | RED (estado de la conexión)
- *  - MQTT: cada muestra va en JSON a <prefijo>/datos y los avisos a <prefijo>/eventos. Los comandos llegan a
- *    <prefijo>/comandos como "<COMANDO>|<ms>|<firma>", con firma = HMAC-SHA256 de "<COMANDO>|<ms>" y CLAVE_FIRMA.
- *    Se rechazan si la firma no calza, si la hora difiere en más de 60 s o si repiten uno ya usado.
- *    Si el ESP32 desaparece, el broker publica "desconectado" en <prefijo>/estado. Sin WiFi el control sigue igual.
- *  - IA (solo observa, no controla): cada minuto el modelo TFLite int8 de modelo.h mira los últimos 30 min y
- *    predice la HR a 10 min con un rango de confianza del 90 %. La primera predicción sale a los 31 min.
- *  - Vigilante de la conexión: sin WiFi reintenta cada 30 s; con 2 min sin internet reinicia la radio WiFi y
- *    con 10 min reinicia el ESP32 (máx. 3 seguidos, sin olvidar SINAGUA).
+ * Cada 10 s lee T y HR y mantiene la banda del material (por defecto 50-53 %HR): sobre 53 seca con los ventiladores
+ * y la sílica hasta 52; bajo 50 humidifica hasta 51. Nunca las dos cosas a la vez. La T solo da alarma (17-23 °C).
+ * Con otro material los umbrales salen del comando BANDA.
  *
- * Librerías: Adafruit SHT31, PubSubClient y Chirale_TensorFlowLite.
+ * USB: una línea DATA,ms,temperatura,humedad,ventilador_pct,humidificador_pct,modo por muestra, y comandos sin firma:
+ *   AUTO | PRUEBA | DETENER | FAN <0-100> | HUM <0-100> | SINAGUA | CONAGUA | BANDA [min max material] | IA | RED
+ * MQTT: publica en <prefijo>/datos y /eventos; si el ESP32 se cae, el broker deja "desconectado" en /estado.
+ *   Los comandos llegan a /comandos como "<COMANDO>|<ms>|<firma>", firma = HMAC-SHA256 de "<COMANDO>|<ms>" con
+ *   CLAVE_FIRMA. Se rechazan si la firma no calza, si la hora difiere más de 60 s o si se repiten.
+ * IA: solo observa. Cada minuto predice la HR a 10 min con un rango del 90 %; la primera sale a los 31 min.
+ * Vigilante: 2 min sin internet reinicia la radio WiFi y 10 min reinicia el ESP32 (máx. 3 seguidos, sin olvidar SINAGUA).
  */
 
 #include <Wire.h>
@@ -42,58 +34,53 @@
 #include "secretos.h"   // CLAVE_FIRMA (lo genera 04_Pagina_web/herramientas/generar_secretos_h.py)
 #include "credenciales.h"   // WIFI_SSID, WIFI_PASS, MQTT_PREFIJO, INFLUX_URL/ORG/TOKEN (no se sube a GitHub)
 
-// Configuración
-
-// Pines (en el Arduino IDE, placa "ESP32S3 Dev Module")
+// Placa en el Arduino IDE: "ESP32S3 Dev Module"
 const int PIN_SDA = 38;
 const int PIN_SCL = 39;
-const int PIN_HUM = 4;               // base del 2N2222A (o EN del LM2596)
-const int PIN_FAN = 5;               // PWM/TRIG del módulo MOSFET de los ventiladores
+const int PIN_HUM = 4;               // gate de Q2 (humidificador)
+const int PIN_FAN = 5;               // gate de Q1 (ventiladores)
 
-// true  = 2N2222A en el negativo del humidificador (HIGH = encendido)
-// false = pin ON/OFF del LM2596                     (HIGH = apagado)
+// true: MOSFET en el negativo del humidificador (HIGH = encendido). false: placa antigua con LM2596 (HIGH = apagado)
 const bool HUM_CON_TRANSISTOR = true;
 
-// Ventiladores
-const int  FAN_FREQ    = 20000;       // el módulo MOSFET admite hasta ~20 kHz
+const int  FAN_FREQ    = 20000;       // Hz
 const int  FAN_RES     = 8;           // 0..255
 const int  FAN_MIN_PCT = 40;          // bajo esto los ventiladores de 2/3 cables se detienen
 const unsigned long FAN_ARRANQUE_MS = 1000;   // 100 % durante 1 s al arrancar
 
-// Banda de HR del material guardado: se guarda en la flash (Preferences) y sobrevive a cortes de luz.
-// Fórmula de los umbrales (ver 07_Documentos/Materiales_HR_y_formulas):
+// La banda del material queda en la flash (Preferences), así sobrevive a un corte de luz.
+// Umbrales (07_Documentos/Materiales_HR_y_formulas):
 //   consigna c = (min + max) / 2 · semiancho a = mín(1,5; (max - min) / 2) · histéresis h = mín(1; 2a/3)
 //   humidificar bajo c - a hasta c - a + h · secar sobre c + a hasta c + a - h
 //   Con 50-53 da los umbrales 50 / 51 / 53 / 52.
-float bandaMin = 50.0, bandaMax = 53.0;           // rango recomendado del material (%HR)
-char  material[17] = "original";                  // código del material (lo elige la vista admin)
+float bandaMin = 50.0, bandaMax = 53.0;           // %HR
+char  material[17] = "original";                  // lo elige la vista admin
 float hrSecarOn = 53.0, hrSecarOff = 52.0, hrHumOn = 50.0, hrHumOff = 51.0;
 const float BANDA_PROP   = 5.0;       // %HR fuera del umbral para llegar al 100 %
 const float T_MIN = 17.0, T_MAX = 23.0;       // solo alarma
 
-// Tiempos
 const unsigned long MUESTRA_MS      = 10000;  // una muestra cada 10 s
 const unsigned long VENTANA_HUM_MS  = 20000;  // "PWM lento" del humidificador
 const unsigned long HUM_MIN_ON_MS   = 3000;   // pulsos más cortos no alcanzan a echar neblina
 
 // WiFi + MQTT
-#define USAR_MQTT true                   // publica por WiFi (y sigue saliendo todo por USB)
+#define USAR_MQTT true                   // por USB sale todo igual
 const char* MQTT_SERVIDOR = "broker.hivemq.com";
 const int   MQTT_PUERTO   = 1883;
 
-// InfluxDB directo desde el ESP32 (no necesita el PC encendido)
+// InfluxDB directo desde el ESP32, sin depender del PC
 #define USAR_INFLUX true
 const char* INFLUX_BUCKET   = "Camara";
 const char* INFLUX_MEDICION = "Camara";
-const unsigned long INFLUX_CADA_MS = 60000;   // envía en lotes cada 1 minuto
-const int INFLUX_COLA_MAX = 210;              // guarda hasta 30 min (180 lecturas + 30 de estado) si se corta internet
+const unsigned long INFLUX_CADA_MS = 60000;   // se envía en lotes
+const int INFLUX_COLA_MAX = 210;              // 30 min sin internet: 180 lecturas + 30 de estado
 
 // Vigilante de la conexión
-const unsigned long VIG_REINTENTO_MS = 30000;   // sin WiFi: vuelve a conectarse cada 30 s
-const unsigned long VIG_RADIO_MS     = 120000;  // 2 min sin internet: apaga y prende la radio WiFi
-const unsigned long VIG_REINICIO_MS  = 600000;  // 10 min sin internet: reinicia el ESP32
-const uint32_t      VIG_MAX_REINICIOS = 3;      // reinicios seguidos sin recuperar internet (después solo reintenta)
-const unsigned long ESTADO_CADA_MS   = 60000;   // estado de la conexión a InfluxDB cada 1 min
+const unsigned long VIG_REINTENTO_MS = 30000;
+const unsigned long VIG_RADIO_MS     = 120000;
+const unsigned long VIG_REINICIO_MS  = 600000;
+const uint32_t      VIG_MAX_REINICIOS = 3;      // después solo reintenta
+const unsigned long ESTADO_CADA_MS   = 60000;   // línea de esp32_estado en InfluxDB
 
 
 Adafruit_SHT31 sht31 = Adafruit_SHT31();
@@ -101,8 +88,7 @@ WiFiClient wifiCliente;
 PubSubClient mqtt(wifiCliente);
 unsigned long ultimoIntentoMqtt = 0;
 
-// Estado del vigilante
-// Esta memoria sobrevive a un reinicio por programa (no a un corte de luz): así el ESP32 no olvida SINAGUA.
+// Sobrevive a un reinicio por programa (no a un corte de luz): así no se olvida SINAGUA.
 struct Persistente { uint32_t magia; bool humBloqueado; uint32_t reiniciosSeguidos; uint32_t segSinInternet; };
 RTC_NOINIT_ATTR Persistente mem;
 const uint32_t MAGIA = 0xCA3A0002;
@@ -113,10 +99,10 @@ unsigned long sinWifiDesde = 0, sinInternetDesde = 0, ultimoReintento = 0, ultim
 unsigned long ultimoInfluxOk = 0, ultimoEstado = 0, segUltimoCorte = 0;
 bool avisoVuelta = false;
 uint32_t cortesWifi = 0, reiniciosRadio = 0;
-volatile uint8_t motivoCorte = 0;          // motivo que dio el WiFi en la última desconexión
-extern int nCola;                          // lecturas esperando para InfluxDB (más abajo)
+volatile uint8_t motivoCorte = 0;          // de la última desconexión del WiFi
+extern int nCola;
 
-const char* motivoInicio() {               // por qué arrancó el ESP32 (para saber si se reinicia solo)
+const char* motivoInicio() {               // para saber si se está reiniciando solo
   switch (esp_reset_reason()) {
     case ESP_RST_POWERON:  return "encendido o boton RST";
     case ESP_RST_SW:       return "reinicio por programa";
@@ -130,7 +116,7 @@ const char* motivoInicio() {               // por qué arrancó el ESP32 (para s
   }
 }
 
-const char* textoMotivo(uint8_t r) {       // motivos de desconexión más comunes del WiFi
+const char* textoMotivo(uint8_t r) {
   switch (r) {
     case WIFI_REASON_BEACON_TIMEOUT:         return "dejo de oir al router (senal debil o interferencia)";
     case WIFI_REASON_NO_AP_FOUND:            return "no encuentra la red";
@@ -153,7 +139,7 @@ void alEventoWiFi(WiFiEvent_t e, WiFiEventInfo_t info) {
 String topico(const char* sufijo) { return String(MQTT_PREFIJO) + "/" + sufijo; }
 bool mqttListo() { return USAR_MQTT && WiFi.status() == WL_CONNECTED && mqtt.connected(); }
 
-// Avisos: salen por USB ("EVT,...") y, si hay MQTT, también a <prefijo>/eventos
+// Avisos: por USB ("EVT,...") y, si hay MQTT, también a <prefijo>/eventos
 void evt(const String& m) {
   Serial.println("EVT," + m);
   if (mqttListo()) mqtt.publish(topico("eventos").c_str(), m.c_str());
@@ -168,8 +154,8 @@ enum Modo { AUTO, MANUAL, PRUEBA };
 Modo modo = AUTO;
 
 bool secando = false, humidificando = false;
-int  fanPct = 0;            // 0..100
-int  humPct = 0;            // 0..100 (porcentaje de la ventana de 20 s)
+int  fanPct = 0;
+int  humPct = 0;            // % de la ventana de 20 s
 int  fanPctAnterior = 0;
 unsigned long fanArranqueHasta = 0;
 unsigned long ultimaMuestra = 0;
@@ -177,10 +163,10 @@ unsigned long inicioPrueba = 0;
 float tUlt = NAN, hUlt = NAN;
 bool  sensorOk = false;
 String entrada;
-bool humBloqueado = false;  // SINAGUA: el humidificador no se enciende aunque la humedad baje
-float humPrevista = NAN;    // predicción de la IA a 10 min (NAN mientras junta 31 minutos)
-float humMin = NAN, humMax = NAN;   // rango de confianza 90 % de esa predicción
-bool alertaSalida = false;          // la IA cree que la HR va a salir de la banda en 10 min
+bool humBloqueado = false;  // SINAGUA
+float humPrevista = NAN;    // NAN mientras junta los primeros 31 min
+float humMin = NAN, humMax = NAN;   // rango del 90 %
+bool alertaSalida = false;          // la IA cree que la HR saldrá de la banda en 10 min
 void estadoIA();
 void estadoRed();
 
@@ -189,7 +175,6 @@ const char* nombreModo() {
   return modo == MANUAL ? "MANUAL" : "PRUEBA";
 }
 
-// Actuadores
 void setHumidificador(bool on) {
   digitalWrite(PIN_HUM, (on == HUM_CON_TRANSISTOR) ? HIGH : LOW);
 }
@@ -203,13 +188,12 @@ void aplicarVentiladores() {
 }
 
 void aplicarHumidificador() {
-  if (humBloqueado) { humPct = 0; setHumidificador(false); return; }   // sin agua: nunca encender
+  if (humBloqueado) { humPct = 0; setHumidificador(false); return; }
   unsigned long onMs = (unsigned long)humPct * VENTANA_HUM_MS / 100;
   if (onMs > 0 && onMs < HUM_MIN_ON_MS) onMs = HUM_MIN_ON_MS;
   setHumidificador(onMs > 0 && (millis() % VENTANA_HUM_MS) < onMs);
 }
 
-// Banda del material
 Preferences prefs;
 
 void calcularUmbrales() {
@@ -242,7 +226,6 @@ void avisarBanda() {
        material, bandaMin, bandaMax, hrHumOn, hrHumOff, hrSecarOn, hrSecarOff);
 }
 
-// Control automático
 void controlAutomatico(float h) {
   if (h > hrSecarOn) secando = true;
   else if (h < hrSecarOff) secando = false;
@@ -264,7 +247,7 @@ void controlAutomatico(float h) {
   }
 }
 
-// Secuencia de prueba (para mostrar los actuadores)
+// Secuencia para mostrar los actuadores
 struct Paso { unsigned long hasta; int fan; int hum; const char* texto; };
 const Paso PASOS[] = {
   { 10000,   0,   0, "Todo apagado" },
@@ -295,7 +278,6 @@ void controlPrueba() {
   evt("Prueba terminada. Vuelve a modo AUTO");
 }
 
-// Comandos (por USB o MQTT)
 void procesarComando(String c) {
   c.trim();
   c.toUpperCase();
@@ -358,7 +340,6 @@ void leerComandos() {
   }
 }
 
-// MQTT
 // El broker es público: cualquiera puede publicar en /comandos. Solo se obedece lo que viene firmado
 // con CLAVE_FIRMA (la tiene la página, detrás del login), con hora reciente y sin repetir.
 const long FIRMA_VENTANA_S = 60;
@@ -375,7 +356,7 @@ bool firmaHex(const String& msg, char out[65]) {
   return true;
 }
 
-// "<COMANDO>|<ms>|<firma hex>" -> true y deja el comando en "comando" si se puede obedecer.
+// "<COMANDO>|<ms>|<firma hex>"
 bool comandoFirmadoValido(const String& msg, String& comando, const char*& motivo) {
   int b2 = msg.lastIndexOf('|'), b1 = b2 > 0 ? msg.lastIndexOf('|', b2 - 1) : -1;
   if (b1 <= 0 || msg.length() - b2 - 1 != 64) { motivo = "formato"; return false; }
@@ -413,13 +394,13 @@ void alRecibirMqtt(char* topic, byte* payload, unsigned int largo) {
 
 void mantenerMqtt() {
   if (!USAR_MQTT) return;
-  if (WiFi.status() != WL_CONNECTED) return;          // WiFi se reconecta solo (setAutoReconnect)
+  if (WiFi.status() != WL_CONNECTED) return;
   if (mqtt.connected()) { mqtt.loop(); return; }
   if (millis() - ultimoIntentoMqtt < 10000) return;   // reintenta cada 10 s sin frenar el control
   ultimoIntentoMqtt = millis();
   String id = "esp32-" + String((uint32_t)ESP.getEfuseMac(), HEX);
   String tEstado = topico("estado");
-  // "Testamento": si el ESP32 desaparece sin despedirse, el broker publica "desconectado" por él
+  // Testamento: si el ESP32 se cae sin despedirse, el broker publica "desconectado" por él
   if (mqtt.connect(id.c_str(), tEstado.c_str(), 1, true, "desconectado")) {
     mqtt.publish(tEstado.c_str(), "conectado", true);
     mqtt.subscribe(topico("comandos").c_str());
@@ -446,7 +427,7 @@ void publicarMuestra(float t, float h) {
   mqtt.publish(topico("datos").c_str(), json);
 }
 
-// InfluxDB (HTTPS, line protocol)
+// InfluxDB por HTTPS, en line protocol
 String colaInflux[INFLUX_COLA_MAX];
 int nCola = 0;
 unsigned long ultimoEnvioInflux = 0;
@@ -465,7 +446,7 @@ void encolarInflux(float t, float h) {
   if (!USAR_INFLUX) return;
   time_t ahora = time(nullptr);
   if (ahora < 1700000000) return;                 // todavía no hay hora de internet (NTP)
-  if (nCola >= INFLUX_COLA_MAX) {                 // cola llena: se descarta la lectura más antigua
+  if (nCola >= INFLUX_COLA_MAX) {                 // cola llena: se bota la más antigua
     for (int i = 1; i < nCola; i++) colaInflux[i - 1] = colaInflux[i];
     nCola--;
   }
@@ -485,7 +466,7 @@ bool hayInternet() {        // MQTT conectado o InfluxDB recibió datos en los �
   return mqttListo() || (ultimoInfluxOk && millis() - ultimoInfluxOk < 3 * INFLUX_CADA_MS);
 }
 
-// Una línea por minuto en la medición esp32_estado (aparte de "Camara": no cambia los datos de la IA)
+// Va en esp32_estado, aparte de "Camara", para no mezclarse con los datos de la IA
 void encolarEstado() {
   if (!USAR_INFLUX) return;
   time_t ahora = time(nullptr);
@@ -540,13 +521,12 @@ void mantenerInflux() {
   }
 }
 
-// IA: predicción de humedad a 10 minutos (solo observa)
 const int MUESTRAS_POR_MIN = 60000 / MUESTRA_MS;
 const int HIST = MODELO_VENTANA + 1;          // un minuto extra para la variación del primer minuto
 
 struct Minuto { float t, h, fan, hum; };
 Minuto hist[HIST];
-int nHist = 0;                                // minutos válidos seguidos (máx. HIST)
+int nHist = 0;                                // minutos válidos seguidos
 float sumT = 0, sumH = 0, sumFan = 0, sumHum = 0;
 int nMin = 0, intentosMin = 0;
 
@@ -556,7 +536,7 @@ float minPend[MODELO_HORIZONTE_MIN], maxPend[MODELO_HORIZONTE_MIN];
 bool  hayPend[MODELO_HORIZONTE_MIN];
 unsigned long minutoN = 0;
 double errRed = 0, errTonto = 0;
-int nEval = 0, nDentroRango = 0;     // cuántas veces lo real cayó dentro del rango de la IA
+int nEval = 0, nDentroRango = 0;
 
 const tflite::Model* modeloIA = nullptr;
 tflite::MicroInterpreter* interprete = nullptr;
@@ -569,7 +549,7 @@ bool iaLista = false;
 void iniciarIA() {
   modeloIA = tflite::GetModel(modelo_tflite);
   if (modeloIA->version() != TFLITE_SCHEMA_VERSION) { evt("IA: version del modelo incompatible"); return; }
-  // Solo las operaciones que usa la red: la lista la escribe entrenar_modelo.py en modelo.h
+  // Solo las operaciones que usa la red; la lista la escribe entrenar_modelo.py en modelo.h
   static tflite::MicroMutableOpResolver<MODELO_N_OPS> ops;
   MODELO_REGISTRAR_OPS(ops);
   static tflite::MicroInterpreter interp(modeloIA, ops, arena, ARENA_BYTES);
@@ -589,9 +569,8 @@ int8_t cuantizar(float x, int j) {
 }
 
 float predecir() {
-  // La red se entrenó solo con la banda 50-53 (centro 51,5). Con otra banda se le entrega la HR corrida a ese
-  // centro: los umbrales quedan a la misma distancia del centro y la red ve el ciclo que conoce. Con 50-53 la
-  // corrección es 0. Probado con datos del 04 al 07-12 en 02_IA/probar_hr_relativa.py.
+  // La red solo conoce la banda 50-53 (centro 51,5). Con otra banda se le pasa la HR corrida a ese centro,
+  // así ve el mismo ciclo de secado y humidificación. Con 50-53 la corrección es 0.
   float corrHR = 51.5f - (bandaMin + bandaMax) / 2;
   for (int i = 0; i < MODELO_VENTANA; i++) {
     const Minuto& m = hist[i + 1];
@@ -603,15 +582,15 @@ float predecir() {
   unsigned long us = micros() - t0;
   // La red entrega tanh (-1..1); por MODELO_ESCALA_Y queda en %HR (hasta ±4 %HR en 10 min)
   float cambio = (salidaIA->data.int8[0] - salidaIA->params.zero_point) * salidaIA->params.scale * MODELO_ESCALA_Y;
-  // Rango de confianza 90 % (predicción conforme) según la situación del último minuto, y alerta de salida
+  // El margen del rango (predicción conforme, 90 %) depende de lo que pasaba en el último minuto
   const Minuto& u = hist[HIST - 1];
-  // "Cerca de un borde": a 0,5 %HR de donde el control actúa (con 50-53 da 52,5 y 50,5, los del entrenamiento)
+  // Cerca de un borde = a 0,5 %HR de donde actúa el control (con 50-53: 52,5 y 50,5, igual que al entrenar)
   float bordeAlto = hrSecarOn - 0.5f, bordeBajo = hrHumOn + 0.5f;
   int g = (u.fan > 0 || u.hum > 0) ? 2 : (u.h >= bordeAlto || u.h <= bordeBajo) ? 1 : 0;
   float p = u.h + cambio;
   humMin = p - MODELO_MARGEN[g];
   humMax = p + MODELO_MARGEN[g];
-  bool dentro = u.h >= bandaMin && u.h <= bandaMax;                            // banda del material (50-53 por defecto)
+  bool dentro = u.h >= bandaMin && u.h <= bandaMax;
   bool alerta = dentro && (p > bandaMax - MODELO_ALERTA_MARGEN || p < bandaMin + MODELO_ALERTA_MARGEN);
   if (alerta && !alertaSalida)
     evtf("IA ALERTA: la humedad podria salir de %.1f-%.1f %%HR en %d min (prevista %.2f, rango %.2f a %.2f)",
@@ -666,10 +645,9 @@ void estadoIA() {
        humPrevista, humMin, humMax, nEval, errRed / nEval, errTonto / nEval, 100.0 * nDentroRango / nEval);
 }
 
-// Vigilante de la conexión
 const char* calidadSenal(int rssi) { return rssi == 0 ? "sin WiFi" : rssi >= -67 ? "buena" : rssi >= -75 ? "regular" : "debil"; }
 
-void reiniciarRadio() {                    // apaga y prende la radio WiFi (casi como reiniciar, sin perder datos)
+void reiniciarRadio() {                    // casi como reiniciar, pero sin perder datos
   reiniciosRadio++;
   Serial.printf("EVT,Vigilante: %lu s sin internet, apago y prendo la radio WiFi\n", (millis() - sinInternetDesde) / 1000);
   mqtt.disconnect();
@@ -685,7 +663,6 @@ void vigilarConexion() {
   if (!USAR_MQTT) return;
   unsigned long ahora = millis();
 
-  // WiFi: anota los cortes y reintenta cada 30 s
   if (WiFi.status() == WL_CONNECTED) {
     if (sinWifiDesde && huboWifi) { segUltimoCorte = (ahora - sinWifiDesde) / 1000; avisoVuelta = true; }
     sinWifiDesde = 0;
@@ -706,7 +683,6 @@ void vigilarConexion() {
     }
   }
 
-  // Avisos al panel, apenas hay MQTT
   if (mqttListo() && avisoInicio) {
     avisoInicio = false;
     if (reinicioPorVigilante)
@@ -721,7 +697,6 @@ void vigilarConexion() {
          segUltimoCorte, motivoCorte, textoMotivo(motivoCorte), (unsigned long)cortesWifi);
   }
 
-  // Internet: 2 min sin internet -> radio; 10 min -> reinicio (máx. 3 seguidos)
   if (hayInternet()) {
     sinInternetDesde = 0;
     mem.reiniciosSeguidos = 0;
@@ -754,7 +729,6 @@ void estadoRed() {
        millis() / 60000, reinicioPorVigilante ? "vigilante" : motivoInicio());
 }
 
-// Muestra y registro
 void muestrear() {
   float t = sht31.readTemperature();
   float h = sht31.readHumidity();
@@ -781,7 +755,7 @@ void setup() {
   ledcAttach(PIN_FAN, FAN_FREQ, FAN_RES);
   ledcWrite(PIN_FAN, 0);
 
-  // Memoria que sobrevive a reinicios por programa: recupera SINAGUA si el reinicio no fue un encendido
+  // Si no fue un encendido, recupera SINAGUA de la memoria RTC
   esp_reset_reason_t motivo = esp_reset_reason();
   if (motivo == ESP_RST_POWERON || mem.magia != MAGIA) {
     mem.magia = MAGIA; mem.humBloqueado = false; mem.reiniciosSeguidos = 0; mem.segSinInternet = 0;
@@ -805,7 +779,7 @@ void setup() {
     mqtt.setBufferSize(768);              // la muestra con IA y banda del material pasa de 512 bytes
     mqtt.setSocketTimeout(3);
     mqtt.setKeepAlive(30);                // si el ESP32 desaparece, el broker avisa en ~45 s
-    if (USAR_INFLUX) configTime(0, 0, "pool.ntp.org", "time.google.com");   // hora UTC desde internet
+    if (USAR_INFLUX) configTime(0, 0, "pool.ntp.org", "time.google.com");   // UTC
     evtf("Conectando a la red WiFi %s...", WIFI_SSID);
   }
 
@@ -820,7 +794,7 @@ void setup() {
   avisarBanda();
   iniciarIA();
   Serial.println("DATA,ms,temperatura,humedad,ventilador_pct,humidificador_pct,modo");
-  ultimaMuestra = millis() - MUESTRA_MS;   // primera muestra inmediata
+  ultimaMuestra = millis() - MUESTRA_MS;   // la primera muestra sale de inmediato
 }
 
 void loop() {
