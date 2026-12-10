@@ -25,3 +25,11 @@ __pycache__/
 .~lock*
 desktop.ini
 Thumbs.db
+
+# Caja v3: solo DXF, PDF y guías
+05_Caja_v3/**
+!05_Caja_v3/**/
+!05_Caja_v3/**/*.dxf
+!05_Caja_v3/**/*.pdf
+!05_Caja_v3/guias_armado/*.html
+!05_Caja_v3/cortes_laser/caja/vista_general.svg

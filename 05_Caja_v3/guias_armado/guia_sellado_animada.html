@@ -1,0 +1,586 @@
+<meta charset="utf-8">
+<title>Sellado Caja v3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Hoja de montaje de taller: cabecera con lista de piezas, pestañas por paso (orden real), figura animada grande + columna "dónde va" y sub-pasos */
+:root{
+  --paper:#eef2f1; --card:#fbfcfc; --ink:#172427; --ink-2:#4a5a5d; --line:#cfd8d7;
+  --acr:#d3ebea; --acr-edge:#4f9496; --hatch:#86b6b7;
+  --new:#d9480f; --new-soft:#ffe1cf; --on-new:#ffffff;
+  --nylon:#2a3033; --nylon-2:#59636a; --metal:#a3afb2; --air:#1f74c0; --tape:#e2cc8a;
+  --f-display:"Archivo","Arial Narrow",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0f1516; --card:#161e20; --ink:#e3ebeb; --ink-2:#9fb0b2; --line:#2b3739;
+    --acr:#1a3a3c; --acr-edge:#6cb7b9; --hatch:#3b7476;
+    --new:#ff7a36; --new-soft:#4a2414; --on-new:#1a0c05;
+    --nylon:#3a4347; --nylon-2:#6f7b81; --metal:#7b898c; --air:#5aa9e6; --tape:#8f7a3e;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0f1516; --card:#161e20; --ink:#e3ebeb; --ink-2:#9fb0b2; --line:#2b3739;
+  --acr:#1a3a3c; --acr-edge:#6cb7b9; --hatch:#3b7476;
+  --new:#ff7a36; --new-soft:#4a2414; --on-new:#1a0c05;
+  --nylon:#3a4347; --nylon-2:#6f7b81; --metal:#7b898c; --air:#5aa9e6; --tape:#8f7a3e;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55}
+.wrap{max-width:1180px;margin:0 auto;padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:22px}
+header.top{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;align-items:end}
+@media (max-width:880px){header.top{grid-template-columns:1fr}}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);margin:0 0 8px}
+h1{font-family:var(--f-display);font-stretch:76%;font-weight:780;font-size:clamp(2.3rem,6vw,3.7rem);line-height:.98;margin:0 0 14px;letter-spacing:-.01em;text-wrap:balance}
+.intro{margin:0 0 12px;max-width:60ch;color:var(--ink-2)}
+.intro b{color:var(--ink);font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13.5px;color:var(--ink-2)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.sw{width:14px;height:10px;border-radius:2px;display:inline-block}
+.sw.n{background:var(--new)} .sw.a{background:var(--air)} .sw.c{background:var(--acr);border:1px solid var(--acr-edge)}
+.bomwrap{overflow-x:auto}
+.bom{width:100%;border-collapse:collapse;font-size:13.5px}
+.bom caption{text-align:left;font-family:var(--f-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);padding-bottom:6px}
+.bom th,.bom td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.bom th{font-family:var(--f-mono);font-weight:500;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.bom td.m{color:var(--ink-2)}
+.bom td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{appearance:none;border:1px solid var(--line);background:transparent;color:var(--ink-2);font:inherit;padding:9px 14px;border-radius:8px;cursor:pointer;display:flex;gap:10px;align-items:baseline}
+.tab .num{font-family:var(--f-mono);font-size:12px}
+.tab .nm{font-family:var(--f-display);font-stretch:86%;font-weight:650;font-size:17px;color:var(--ink)}
+.tab:hover{border-color:var(--ink-2)}
+.tab[aria-selected="true"]{background:var(--card);border-color:var(--ink)}
+.tab[aria-selected="true"] .num{color:var(--new);font-weight:500}
+button:focus-visible{outline:2px solid var(--new);outline-offset:2px}
+.step{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:920px){.step{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+.fighead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;align-items:baseline}
+.fighead h2{font-family:var(--f-display);font-stretch:86%;font-weight:720;font-size:23px;line-height:1.15;margin:0;text-wrap:balance}
+.vista{font-family:var(--f-mono);font-size:12px;color:var(--ink-2)}
+.estado{min-height:1.6em;margin:6px 0 4px;font-weight:600;font-size:14.5px}
+.estado.antes{color:var(--air)} .estado.listo{color:var(--ink)} .estado.paso{color:var(--ink-2);font-weight:500}
+.figscroll{overflow-x:auto}
+#fig{display:block;width:100%;min-width:540px;height:auto}
+.ctrl{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}
+.btn{appearance:none;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-size:14px;padding:7px 12px;border-radius:7px;cursor:pointer}
+.btn:hover{border-color:var(--ink-2)}
+.btn[disabled]{opacity:.4;cursor:default}
+.bar{flex:1;min-width:120px;height:4px;background:var(--line);border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--new)}
+.side{display:grid;gap:16px;min-width:0}
+.side h3{font-family:var(--f-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);margin:0 0 6px;font-weight:500}
+#loc{display:block;width:100%;height:auto}
+ol.subs{list-style:none;margin:0;padding:0;display:grid;gap:3px;counter-reset:s}
+ol.subs li{margin:0}
+ol.subs button{appearance:none;width:100%;text-align:left;border:0;background:transparent;color:var(--ink-2);font:inherit;font-size:14.5px;padding:7px 10px 7px 40px;border-radius:7px;cursor:pointer;position:relative;line-height:1.45}
+ol.subs button::before{counter-increment:s;content:counter(s);position:absolute;left:8px;top:7px;width:22px;height:22px;border-radius:50%;border:1px solid var(--line);font-family:var(--f-mono);font-size:12px;display:grid;place-items:center;color:var(--ink-2);background:var(--card)}
+ol.subs button.done{color:var(--ink)}
+ol.subs button.done::before{content:"✓";border-color:var(--ink-2);color:var(--ink)}
+ol.subs button.now{background:var(--new-soft);color:var(--ink)}
+ol.subs button.now::before{border-color:var(--new);background:var(--new);color:var(--on-new)}
+.nota{background:var(--paper);border-radius:8px;padding:12px 14px;font-size:14px;color:var(--ink-2);margin:0}
+.nota b{color:var(--ink);font-weight:600}
+.nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.fin h2{font-family:var(--f-display);font-stretch:86%;font-weight:720;font-size:21px;margin:0 0 8px}
+.fin ul{margin:0;padding-left:20px;display:grid;gap:4px;color:var(--ink-2)}
+.fin li b{color:var(--ink);font-weight:600}
+
+/* dibujos */
+.acr{fill:var(--acr);stroke:var(--acr-edge);stroke-width:1.2}
+.ghost{opacity:.5}
+.cut{fill:url(#hatch);stroke:var(--acr-edge);stroke-width:1.2}
+.h-bg{fill:var(--acr)} .h-ln{stroke:var(--hatch);stroke-width:1.6}
+.newf{fill:var(--new);stroke:var(--new);stroke-width:1}
+.news{fill:var(--new-soft);stroke:var(--new);stroke-width:1.4}
+.thr{stroke:var(--new);stroke-width:.9;fill:none;opacity:.7}
+.nylon{fill:var(--nylon);stroke:var(--nylon-2);stroke-width:1}
+.hub{fill:var(--nylon-2)}
+.blade{stroke:var(--nylon-2);stroke-width:2.5;stroke-linecap:round}
+.metal{fill:var(--metal);stroke:var(--nylon-2);stroke-width:1}
+.mesh{fill:var(--nylon-2)}
+.tape{fill:var(--tape);stroke:var(--tape)}
+.sil{fill:var(--new);fill-opacity:.55;stroke:var(--new);stroke-width:1.2}
+.ring{fill:none;stroke:var(--new);stroke-opacity:.7}
+.air{fill:none;stroke:var(--air);stroke-width:2.4;stroke-dasharray:7 5;animation:flow .8s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-12}}
+.m-air{fill:var(--air)} .m-ink{fill:var(--ink)}
+.lbl{font-family:var(--f-mono);font-size:13px;fill:var(--ink-2);paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+.lbl.k{fill:var(--ink);font-weight:500}
+.zone{font-family:var(--f-mono);font-size:12px;letter-spacing:.14em;fill:var(--ink-2)}
+.ldr{stroke:var(--ink-2);stroke-width:1;fill:none}
+.dim{stroke:var(--ink);stroke-width:1.1;fill:none}
+.dash{stroke:var(--ink-2);stroke-width:1;stroke-dasharray:3 3;fill:none}
+.spin{fill:none;stroke:var(--ink);stroke-width:1.8}
+.clk{fill:var(--card);stroke:var(--ink);stroke-width:1.6}
+.clk-h{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.l-acr{fill:var(--acr);fill-opacity:.3;stroke:var(--acr-edge);stroke-width:.9}
+.l-gab{fill:var(--acr);fill-opacity:.5;stroke:var(--acr-edge);stroke-width:.9}
+.l-lid{fill:var(--acr);fill-opacity:.45;stroke:var(--acr-edge);stroke-width:.9}
+.l-fan{fill:var(--nylon);fill-opacity:.8;stroke:var(--nylon-2);stroke-width:.8}
+.l-hole{fill:var(--card);stroke:var(--ink-2);stroke-width:.9}
+.l-probe{stroke:var(--metal);stroke-width:3;fill:none;stroke-linecap:round}
+.l-new{fill:var(--new);stroke:var(--new);stroke-width:1;animation:pulse 1.6s ease-in-out infinite}
+.l-ring{fill:none;stroke:var(--new);stroke-width:3;animation:pulse 1.6s ease-in-out infinite}
+.l-guide{stroke:var(--ink-2);stroke-width:.8;stroke-dasharray:2 4;fill:none}
+.l-txt{font-family:var(--f-mono);font-size:12px;fill:var(--ink);font-weight:500;paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+.l-txt.mut{fill:var(--ink-2);font-weight:400}
+@keyframes pulse{50%{opacity:.4}}
+@media (prefers-reduced-motion: reduce){.air,.l-new,.l-ring{animation:none}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <p class="eyebrow">Caja v3 · antes de la semana de prueba</p>
+      <h1>Sellado de la caja</h1>
+      <p class="intro">Cuatro piezas nuevas para que la cámara pierda menos humedad. <b>Hazlas en este orden:</b> la silicona primero, porque necesita 24 h para secar con la caja abierta, y el burlete al final, porque al poner las tapas la caja queda cerrada.</p>
+      <div class="legend">
+        <span><i class="sw n"></i>pieza nueva</span>
+        <span><i class="sw a"></i>aire húmedo que se escapa</span>
+        <span><i class="sw c"></i>acrílico de la caja</span>
+      </div>
+    </div>
+    <div class="bomwrap">
+      <table class="bom">
+        <caption>Lista de piezas</caption>
+        <thead><tr><th>Pieza</th><th>Medida</th><th>Cant.</th></tr></thead>
+        <tbody>
+          <tr><td>Silicona neutra transparente</td><td class="m">no acética (sin olor a vinagre)</td><td class="n">1</td></tr>
+          <tr><td>Cinta de papel</td><td class="m">para enmascarar</td><td class="n">1</td></tr>
+          <tr><td>Prensaestopa de nylon</td><td class="m">M12×1,5, cable 3 a 6,5 mm</td><td class="n">2</td></tr>
+          <tr><td>Goma EVA</td><td class="m">2 mm, 80 × 80 con agujero Ø 76</td><td class="n">2</td></tr>
+          <tr><td>Burlete de esponja autoadhesivo</td><td class="m">2 mm de grosor</td><td class="n">3 m</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Pasos"></nav>
+
+  <section class="step" id="panel" role="tabpanel">
+    <div class="card">
+      <div class="fighead">
+        <h2 id="titulo"></h2>
+        <span class="vista" id="vista"></span>
+      </div>
+      <p class="estado" id="estado" aria-live="polite"></p>
+      <div class="figscroll">
+        <svg id="fig" viewBox="0 0 640 400" role="img" aria-labelledby="titulo"></svg>
+      </div>
+      <div class="ctrl">
+        <button class="btn" id="play" type="button">Pausa</button>
+        <button class="btn" id="replay" type="button">Repetir</button>
+        <div class="bar" aria-hidden="true"><i id="barra"></i></div>
+      </div>
+    </div>
+    <div class="side">
+      <div class="card">
+        <h3>Dónde va</h3>
+        <svg id="loc" viewBox="0 0 320 250" role="img" aria-label="Ubicación en la caja"></svg>
+      </div>
+      <div class="card">
+        <h3>Cómo se pone</h3>
+        <ol class="subs" id="subs"></ol>
+      </div>
+      <p class="nota" id="nota"></p>
+    </div>
+  </section>
+
+  <div class="nav">
+    <button class="btn" id="prev" type="button"></button>
+    <button class="btn" id="next" type="button"></button>
+  </div>
+
+  <section class="card fin">
+    <h2>Cuando termines</h2>
+    <ul>
+      <li><b>Espera 24 h desde la silicona</b> antes de poner las tapas con el burlete.</li>
+      <li><b>Sin sílica en el secador.</b> Deja una bolsa naranja de reserva en un frasco cerrado, por si un día húmedo la HR se queda sobre 53 %.</li>
+      <li><b>Llena el estanque</b> del humidificador y deja el ESP32 en un cargador de pared.</li>
+      <li><b>Anota la hora en que cierras la caja:</b> ahí parte el día 1 de la semana de prueba.</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+(() => {
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, at = {}, par) => { const n = document.createElementNS(NS, tag); for (const k in at) n.setAttribute(k, at[k]); if (par) par.appendChild(n); return n; };
+const txt = (par, x, y, s, cls = "lbl", anchor) => { const n = el("text", { x, y, class: cls }, par); if (anchor) n.setAttribute("text-anchor", anchor); n.textContent = s; return n; };
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const ease = v => { v = clamp(v); return v * v * (3 - 2 * v); };
+const seg = (t, a, b) => ease((t - a) / (b - a));
+const lerp = (a, b, u) => a + (b - a) * u;
+const reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function defs(svg) {
+  const d = el("defs", {}, svg);
+  const p = el("pattern", { id: "hatch", width: 7, height: 7, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, d);
+  el("rect", { width: 7, height: 7, class: "h-bg" }, p);
+  el("line", { x1: 0, y1: 0, x2: 0, y2: 7, class: "h-ln" }, p);
+  for (const [id, cls] of [["ah", "m-air"], ["ak", "m-ink"]]) {
+    const m = el("marker", { id, viewBox: "0 0 10 10", refX: 7, refY: 5, markerWidth: 6, markerHeight: 6, orient: "auto-start-reverse" }, d);
+    el("path", { d: "M0,0 L10,5 L0,10 z", class: cls }, m);
+  }
+}
+// mm -> px. h: coordenada horizontal, v: vertical (hacia arriba)
+function mapper(h0, v1, s, ox = 0, oy = 0) {
+  const X = h => ox + (h - h0) * s, Y = v => oy + (v1 - v) * s;
+  const R = (par, a, b, c, d, cls, extra = {}) => el("rect", Object.assign({ x: X(a), y: Y(d), width: (c - a) * s, height: (d - b) * s, class: cls }, extra), par);
+  const set = (n, a, b, c, d) => { n.setAttribute("x", X(a)); n.setAttribute("y", Y(d)); n.setAttribute("width", Math.max(0, (c - a) * s)); n.setAttribute("height", Math.max(0, (d - b) * s)); };
+  const pt = (h, v) => X(h).toFixed(1) + " " + Y(v).toFixed(1);
+  return { X, Y, R, set, pt, s };
+}
+const line = (par, x1, y1, x2, y2, cls = "ldr", extra = {}) => el("path", Object.assign({ d: `M${x1} ${y1} L${x2} ${y2}`, class: cls }, extra), par);
+function spinner(par) { const g = el("g", {}, par); el("path", { d: "M 12 0 A 12 12 0 1 1 0 -12", class: "spin", "marker-end": "url(#ak)" }, g); return g; }
+
+/* ---------- 1. Silicona en la sonda ---------- */
+function buildSilicona(svg) {
+  const M = mapper(284, 214, 8.6, 12, 78), { X, Y, R } = M;
+  txt(svg, X(285), Y(211.2), "CÁMARA", "zone"); txt(svg, X(308.5), Y(211.2), "GABINETE", "zone");
+  R(svg, 303, 182, 306, 193.9, "cut"); R(svg, 303, 202.1, 306, 214, "cut");
+  R(svg, 284, 194, 306, 202, "metal");
+  for (let y = 285.2; y <= 291; y += 1.5) for (const z of [196, 198, 200]) el("circle", { cx: X(y), cy: Y(z), r: 1.6, class: "mesh" }, svg);
+  R(svg, 306, 193.45, 318, 202.55, "nylon", { rx: 3 });
+  R(svg, 318, 194.55, 330, 201.45, "nylon");
+  const leak = el("path", { d: `M${M.pt(287, 205.5)} Q${M.pt(299, 202.4)} ${M.pt(303, 202.3)} L${M.pt(306.8, 202.3)} Q${M.pt(309, 203)} ${M.pt(312.5, 207.5)}`, class: "air", "marker-end": "url(#ah)" }, svg);
+  const tapeS = el("g", {}, svg); R(tapeS, 306, 204.5, 306.9, 214, "tape"); R(tapeS, 306, 182, 306.9, 191.5, "tape");
+  const filT = el("path", { class: "sil" }, svg), filB = el("path", { class: "sil" }, svg);
+  txt(svg, X(286), Y(188.6), "sonda (tubo Ø 8 mm)"); line(svg, X(291), Y(190.6), X(291), Y(194));
+  txt(svg, X(309.5), Y(188.6), "base Ø 9,1 mm"); line(svg, X(312), Y(190.6), X(312), Y(193.45));
+  txt(svg, X(301.4), Y(184.2), "pared de atrás", "lbl", "end"); line(svg, X(301.6), Y(185), X(303), Y(185.6));
+  // vista desde el gabinete
+  const cx = 530, cy = 208, f = 6.6, H = 15.5 * f, w = 6.55 * f;
+  txt(svg, cx - H, cy - H - 10, "Vista desde el gabinete", "lbl k");
+  el("rect", { x: cx - H, y: cy - H, width: 2 * H, height: 2 * H, class: "acr" }, svg);
+  const tapeF = el("g", {}, svg);
+  el("rect", { x: cx - H, y: cy - H, width: 2 * H, height: H - w, class: "tape" }, tapeF);
+  el("rect", { x: cx - H, y: cy + w, width: 2 * H, height: H - w, class: "tape" }, tapeF);
+  el("rect", { x: cx - H, y: cy - w, width: H - w, height: 2 * w, class: "tape" }, tapeF);
+  el("rect", { x: cx + w, y: cy - w, width: H - w, height: 2 * w, class: "tape" }, tapeF);
+  el("circle", { cx, cy, r: 4.55 * f, class: "nylon" }, svg);
+  el("circle", { cx, cy, r: 3.45 * f, class: "hub" }, svg);
+  const rr = (4.55 + 1.1) * f, C = 2 * Math.PI * rr;
+  const ring = el("circle", { cx, cy, r: rr, class: "ring", "stroke-dasharray": C.toFixed(1), "stroke-dashoffset": C.toFixed(1), transform: `rotate(-90 ${cx} ${cy})` }, svg);
+  const ringL = txt(svg, cx, cy + H + 18, "anillo de silicona de ~2 mm", "lbl k", "middle");
+  const clk = el("g", {}, svg), clx = 30, cly = 374;
+  el("circle", { cx: clx, cy: cly, r: 13, class: "clk" }, clk);
+  const hand = el("path", { d: `M${clx} ${cly} L${clx} ${cly - 9}`, class: "clk-h" }, clk);
+  txt(clk, 52, cly + 5, "24 h con la caja y el gabinete abiertos", "lbl k");
+  const fil = (sgn, k, sm) => {
+    const A = [306, sgn > 0 ? 202.55 : 193.45], B = [306, A[1] + sgn * k], Cc = [306 + k, A[1]];
+    const mid = [(B[0] + Cc[0]) / 2, (B[1] + Cc[1]) / 2], cc = [A[0] + 0.22 * k, A[1] + sgn * 0.22 * k];
+    const q = [lerp(mid[0], cc[0], sm), lerp(mid[1], cc[1], sm)];
+    return `M${M.pt(...A)} L${M.pt(...B)} Q${M.pt(...q)} ${M.pt(...Cc)} Z`;
+  };
+  return t => {
+    leak.style.opacity = 1 - seg(t, 1.6, 1.9);
+    const tp = seg(t, 1.6, 2.3) * (1 - seg(t, 5.7, 6.4));
+    tapeS.style.opacity = tp; tapeF.style.opacity = tp;
+    const g = seg(t, 3.0, 4.4), sm = seg(t, 4.6, 5.4), k = 2.2 * g;
+    filT.setAttribute("d", k > 0.02 ? fil(1, k, sm) : ""); filB.setAttribute("d", k > 0.02 ? fil(-1, k, sm) : "");
+    ring.setAttribute("stroke-dashoffset", (C * (1 - g)).toFixed(1));
+    ring.setAttribute("stroke-width", (lerp(2.2, 1.7, sm) * f).toFixed(1));
+    ringL.style.opacity = seg(t, 4.4, 4.8);
+    clk.style.opacity = seg(t, 6.6, 6.9);
+    hand.setAttribute("transform", `rotate(${Math.max(0, t - 6.6) * 260} ${clx} ${cly})`);
+  };
+}
+
+/* ---------- 2. Prensaestopas ---------- */
+function buildPrensa(svg) {
+  const M = mapper(262, 375.5, 7.2), { X, Y, R } = M;
+  txt(svg, X(264), Y(370.6), "CÁMARA", "zone"); txt(svg, X(309), Y(370.6), "GABINETE", "zone");
+  R(svg, 262, 363, 306, 366, "acr"); R(svg, 306, 361, 351, 364, "acr ghost");
+  R(svg, 303, 320, 306, 339, "cut"); R(svg, 303, 351, 306, 363, "cut");
+  const leak = el("path", { d: `M${M.pt(270, 354)} Q${M.pt(299, 349.6)} ${M.pt(303, 349.4)} L${M.pt(306.5, 349.4)} Q${M.pt(312, 349.6)} ${M.pt(318, 356)}`, class: "air", "marker-end": "url(#ah)" }, svg);
+  const G = el("g", {}, svg);
+  R(G, 297.5, 339.2, 306, 350.8, "news");
+  for (let y = 298.3; y < 305.6; y += 1.1) el("path", { d: `M${M.pt(y, 350.8)} L${M.pt(y + 0.6, 339.2)}`, class: "thr" }, G);
+  R(G, 306, 337.5, 311, 352.5, "news");
+  el("path", { d: `M${M.pt(311, 352)} L${M.pt(320, 350.3)} Q${M.pt(324.5, 349.6)} ${M.pt(324.5, 345)} Q${M.pt(324.5, 340.4)} ${M.pt(320, 339.7)} L${M.pt(311, 338)} Z`, class: "news" }, G);
+  const sealT = R(G, 313, 348, 320.5, 350.2, "newf"), sealB = R(G, 313, 339.8, 320.5, 342, "newf");
+  const N = el("g", {}, svg);
+  R(N, 298, 337.5, 303, 352.5, "news");
+  el("path", { d: `M${M.pt(298, 349.5)} L${M.pt(303, 349.5)} M${M.pt(298, 340.5)} L${M.pt(303, 340.5)}`, class: "thr" }, N);
+  R(svg, 262, 342.5, 351, 347.5, "nylon", { rx: 4 });
+  const sp = spinner(svg);
+  const L = el("g", {}, svg);
+  txt(L, X(272), Y(326.5), "agujero de 12 mm"); line(L, X(290), Y(327.6), X(303), Y(330));
+  txt(L, X(284), Y(331.5), "tuerca"); line(L, X(289.5), Y(332.8), X(299), Y(337.5));
+  txt(L, X(312), Y(331.5), "prensaestopa M12×1,5", "lbl k"); line(L, X(318), Y(333), X(318), Y(339.4));
+  txt(L, X(326), Y(351.5), "cable (3 a 6,5 mm)");
+  return t => {
+    leak.style.opacity = 1 - seg(t, 1.6, 1.9);
+    G.style.opacity = seg(t, 1.6, 1.9);
+    G.setAttribute("transform", `translate(${(22 * (1 - seg(t, 3.0, 4.0)) * M.s).toFixed(1)} 0)`);
+    N.style.opacity = seg(t, 4.2, 4.4);
+    N.setAttribute("transform", `translate(${(-22 * (1 - seg(t, 4.25, 5.2)) * M.s).toFixed(1)} 0)`);
+    const gap = 0.9 * (1 - seg(t, 5.8, 6.6));
+    M.set(sealT, 313, 347.5 + gap, 320.5, 350.2); M.set(sealB, 313, 339.8, 320.5, 342.5 - gap);
+    let on = 0, sx = X(300.5);
+    if (t > 4.5 && t < 5.6) on = 1; else if (t > 5.7 && t < 6.9) { on = 1; sx = X(317); }
+    sp.style.opacity = on;
+    sp.setAttribute("transform", `translate(${sx.toFixed(1)} ${Y(357).toFixed(1)}) rotate(${(t * 400) % 360})`);
+    L.style.opacity = seg(t, 7.0, 7.3);
+  };
+}
+
+/* ---------- 3. Goma EVA ---------- */
+function buildGoma(svg) {
+  const M = mapper(180, 379.6, 3.4), { X, Y, R } = M;
+  txt(svg, X(184), Y(373), "CÁMARA", "zone"); txt(svg, X(312), Y(373), "SECADOR", "zone");
+  R(svg, 273, 267, 303, 342.5, "acr ghost");
+  R(svg, 303, 262, 306, 379.6, "acr");
+  R(svg, 273, 267, 303, 270, "acr"); R(svg, 273, 267, 276, 342.5, "acr");
+  txt(svg, X(184), Y(300), "frente de la cuna"); line(svg, X(223.5), Y(301.2), X(273), Y(296));
+  txt(svg, X(311), Y(268), "divisor"); line(svg, X(310.4), Y(269.2), X(306), Y(270));
+  const leak = el("path", { d: `M${M.pt(262, 368)} Q${M.pt(300, 371)} ${M.pt(302, 352)} L${M.pt(302, 318)} Q${M.pt(302.4, 306)} ${M.pt(322, 306)}`, class: "air", "marker-end": "url(#ah)" }, svg);
+  const eva = el("rect", { width: 2 * M.s, height: 80 * M.s, class: "newf" }, svg);
+  const fan = el("g", {}, svg);
+  R(fan, 276, 270, 301, 350, "nylon", { rx: 4 });
+  R(fan, 283, 297, 294, 323, "hub", { rx: 2 });
+  for (const z of [276, 330]) for (let k = 0; k < 2; k++) line(fan, X(279 + k * 9), Y(z + 6), X(284 + k * 9), Y(z + 14), "blade");
+  txt(fan, X(236), Y(320), "ventilador"); line(fan, X(259.5), Y(321), X(276), Y(318));
+  const press = el("g", {}, svg);
+  for (const z of [326, 294]) line(press, X(289), Y(z), X(299.4), Y(z), "dim", { "marker-end": "url(#ak)" });
+  const evaL = el("g", {}, svg);
+  txt(evaL, X(311), Y(336), "goma EVA 2 mm", "lbl k"); line(evaL, X(310.4), Y(337.2), X(302.8), Y(334));
+  const dims = el("g", {}, svg);
+  el("path", { d: `M${M.pt(276, 357)} L${M.pt(303, 357)} M${X(276)} ${Y(357) - 5} L${X(276)} ${Y(357) + 5} M${X(303)} ${Y(357) - 5} L${X(303)} ${Y(357) + 5}`, class: "dim" }, dims);
+  txt(dims, X(289.5), Y(358.8), "27 mm", "lbl k", "middle");
+  txt(dims, X(289.5), Y(363.6), "ventilador 25 + goma 2", "lbl", "middle");
+  return t => {
+    const dz = 105 * seg(t, 1.7, 2.9) * (1 - seg(t, 6.3, 7.4));
+    fan.setAttribute("transform", `translate(0 ${(-dz * M.s).toFixed(1)})`);
+    const zb = lerp(392, 270, seg(t, 3.1, 4.2)), xl = lerp(286, 301, seg(t, 4.25, 5.1));
+    eva.setAttribute("x", X(xl).toFixed(1)); eva.setAttribute("y", Y(zb + 80).toFixed(1));
+    eva.style.opacity = seg(t, 3.0, 3.2);
+    leak.style.opacity = 1 - seg(t, 1.6, 2.0);
+    press.style.opacity = (t > 5.2 && t < 6.2) ? 0.35 + 0.65 * Math.abs(Math.sin((t - 5.2) * Math.PI * 2)) : 0;
+    evaL.style.opacity = seg(t, 5.0, 5.3);
+    dims.style.opacity = seg(t, 7.6, 8.0);
+  };
+}
+
+/* ---------- 4. Burlete ---------- */
+function buildBurlete(svg) {
+  const M = mapper(-14, 385, 7.4), { X, Y, R } = M;
+  txt(svg, X(-13), Y(336.5), "AFUERA", "zone"); txt(svg, X(28), Y(336.5), "CÁMARA", "zone");
+  R(svg, 0, 331, 3, 363, "cut");
+  txt(svg, X(4.5), Y(333), "pared");
+  const leak = el("path", { d: `M${M.pt(20, 350)} Q${M.pt(3.5, 351)} ${M.pt(3.5, 357)} L${M.pt(3.5, 363.3)} L${M.pt(-8, 363.3)}`, class: "air", "marker-end": "url(#ah)" }, svg);
+  const lid = R(svg, 0, 0, 1, 1, "cut"), tap = R(svg, 0, 0, 1, 1, "cut"), foam = R(svg, 0, 0, 1, 1, "newf");
+  const lidL = txt(svg, X(40), 0, "tapa (la de la v2)", "lbl k"), tapL = txt(svg, X(45), 0, "tapón");
+  const foamL = el("g", {}, svg); const foamT = txt(foamL, X(-13.4), 0, "burlete 2 mm", "lbl k"); const foamLn = line(foamL, 0, 0, 0, 0);
+  const dims = el("g", {}, svg);
+  const band = el("path", { class: "dim" }, dims), bandT = txt(dims, X(5.6), 0, "franja 4 mm", "lbl k");
+  line(dims, X(3), Y(363), X(13.5), Y(363), "dash");
+  const ent = el("path", { class: "dim" }, dims);
+  txt(dims, X(12), Y(358.5), "el tapón entra ~2 mm", "lbl k");
+  return t => {
+    const up = seg(t, 1.6, 2.6), down = seg(t, 4.4, 5.2), comp = seg(t, 5.2, 5.8);
+    const h = 2 - 0.8 * comp;
+    const b = (t < 4.4 ? lerp(363.6, 377.6, up) : lerp(377.6, 365, down)) - 0.8 * comp;
+    M.set(lid, 0, b, 72.5, b + 3); M.set(tap, 4, b - 3, 72.5, b);
+    const fx = lerp(-24, 0, seg(t, 2.9, 4.0));
+    M.set(foam, 0.3 + fx, b - h, 3.7 + fx, b); foam.style.opacity = seg(t, 2.8, 3.0);
+    lidL.setAttribute("y", Y(b + 4.5).toFixed(1)); tapL.setAttribute("y", Y(b - 7).toFixed(1));
+    foamT.setAttribute("y", Y(b - 7).toFixed(1));
+    foamLn.setAttribute("d", `M${M.pt(-4, b - 5.2)} L${M.pt(0.8 + fx, b - 1)}`);
+    foamL.style.opacity = seg(t, 4.0, 4.3);
+    leak.style.opacity = 1 - seg(t, 1.6, 1.9);
+    const yb = Y(b + 6.2);
+    band.setAttribute("d", `M${X(0)} ${yb} L${X(4)} ${yb} M${X(0)} ${yb - 5} L${X(0)} ${yb + 5} M${X(4)} ${yb - 5} L${X(4)} ${yb + 5}`);
+    bandT.setAttribute("y", (Y(b + 5.6)).toFixed(1));
+    ent.setAttribute("d", `M${X(10)} ${Y(363)} L${X(10)} ${Y(b - 3)} M${X(10) - 4} ${Y(b - 3)} L${X(10) + 4} ${Y(b - 3)}`);
+    dims.style.opacity = seg(t, 5.8, 6.2);
+  };
+}
+
+const scenes = [
+  { key: "silicona", tab: "Silicona", title: "Silicona alrededor de la sonda", vista: "Corte por la sonda · vista desde el gabinete",
+    D: 7.8, hold: 2.4, build: buildSilicona,
+    antes: "Ahora: queda una rendija mínima entre la sonda y el agujero.",
+    listo: "Listo: la silicona sella la sonda contra la pared.",
+    subs: [[1.6, 3.0, "Pon cinta de papel alrededor de la base de la sonda, dejando unos 2 mm libres."],
+           [3.0, 4.6, "Pasa un anillo fino de silicona neutra transparente entre la base y la pared."],
+           [4.6, 5.6, "Alísalo con el dedo mojado en agua con jabón."],
+           [5.6, 6.6, "Saca la cinta antes de que la silicona seque."],
+           [6.6, 7.8, "Deja la caja y el gabinete abiertos 24 h para que se ventile."]],
+    nota: "<b>Silicona neutra</b>, no la que huele a vinagre: esa suelta ácido y puede dañar el sensor. Va por fuera, dentro del gabinete: el tubo de 8 mm entra justo en el agujero de 8,2 mm y la base de 9,1 mm hace tope contra la pared." },
+  { key: "prensaestopas", tab: "Prensaestopas", title: "Prensaestopas en los pasos de cables", vista: "Corte de la pared de atrás por un agujero de 12 mm",
+    D: 7.8, hold: 2.4, build: buildPrensa,
+    antes: "Ahora: el aire húmedo sale por el espacio alrededor del cable.",
+    listo: "Listo: la goma del prensaestopa sella el paso del cable.",
+    subs: [[1.6, 3.0, "Desconecta el cable del lado de la placa y pásalo por la tapa y el cuerpo del prensaestopa."],
+           [3.0, 4.2, "Mete la rosca por el agujero de 12 mm desde el lado del gabinete."],
+           [4.2, 5.6, "Atornilla la tuerca por dentro de la cámara."],
+           [5.6, 7.0, "Aprieta la tapa: la goma de adentro abraza el cable y sella."],
+           [7.0, 7.8, "Repite en el otro agujero de 12 mm."]],
+    nota: "Si por un agujero pasan <b>2 cables</b>, júntalos con termorretráctil para que queden redondos. Si la tuerca no cabe por dentro de la canaleta, usa un <b>pasacables de goma con membrana</b> para agujero de 12 mm." },
+  { key: "goma", tab: "Goma EVA", title: "Goma EVA en los ventiladores", vista: "Vista de costado, sin la pared de la cuna",
+    D: 8.6, hold: 2.2, build: buildGoma,
+    antes: "Ahora: el aire húmedo se escapa por la rendija hacia la sílica.",
+    listo: "Listo: la goma cierra la rendija entre el ventilador y el divisor.",
+    subs: [[1.6, 3.0, "Saca el ventilador hacia arriba, tomándolo de la parte que sobresale."],
+           [3.0, 5.2, "Pega la goma en el divisor, centrada en el agujero de 76 mm, del lado de la cámara."],
+           [5.2, 6.2, "Aprieta los bordes unos segundos para que pegue."],
+           [6.2, 7.6, "Vuelve a bajar el ventilador a la cuna: queda apretado contra la goma."],
+           [7.6, 8.6, "Repite con el ventilador de abajo."]],
+    nota: "Usa goma EVA con adhesivo o un poco de cinta doble faz delgada en las esquinas. Tiene que quedar <b>plana</b>: si se arruga, el aire pasa igual." },
+  { key: "burlete", tab: "Burlete", title: "Burlete bajo las tapas", vista: "Corte del borde de la tapa sobre la pared",
+    D: 7.8, hold: 2.4, build: buildBurlete,
+    antes: "Ahora: la tapa no asienta perfecto y el aire húmedo sale por el borde.",
+    listo: "Listo: el burlete aplastado sella todo el borde de la tapa.",
+    subs: [[1.6, 2.8, "Saca la tapa y déjala boca abajo."],
+           [2.8, 4.4, "Pega el burlete en la franja entre el borde de la tapa y el tapón. Córtalo a unos 3,5 mm de ancho."],
+           [4.4, 5.8, "Pon la tapa: el burlete se aplasta con el peso y cierra la rendija."],
+           [5.8, 7.0, "Revisa que la tapa quede plana y que el tapón siga entrando."],
+           [7.0, 7.8, "Hazlo en las 2 tapas (cámara y secador), en los 4 lados."]],
+    nota: "En el lado del divisor, la franja de la tapa de la cámara mide solo unos <b>2 mm</b>: ahí corta el burlete más angosto. Mide tu tapa antes de cortar, porque es la de la v2." }
+];
+
+/* ---------- ubicación en 3D (caja completa) ---------- */
+function cam(azd, eld) {
+  const a = azd * Math.PI / 180, e = eld * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), ce = Math.cos(e), se = Math.sin(e);
+  return ([x, y, z]) => { const xr = x * ca - y * sa, yr = x * sa + y * ca; return [xr, -(z * ce + yr * se), yr * ce - z * se]; };
+}
+function circ3(c, r, u, v, n = 36) {
+  const out = [];
+  for (let i = 0; i < n; i++) { const a = i / n * 2 * Math.PI, co = Math.cos(a), si = Math.sin(a); out.push([c[0] + r * (co * u[0] + si * v[0]), c[1] + r * (co * u[1] + si * v[1]), c[2] + r * (co * u[2] + si * v[2])]); }
+  return out;
+}
+const qX = (x, y0, y1, z0, z1) => [[x, y0, z0], [x, y1, z0], [x, y1, z1], [x, y0, z1]];
+const qY = (y, x0, x1, z0, z1) => [[x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]];
+const qZ = (z, x0, x1, y0, y1) => [[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]];
+
+function drawLoc(svg, key) {
+  svg.textContent = "";
+  const back = key === "silicona" || key === "prensaestopas";
+  const P = cam(back ? 148 : -35, 24);
+  const polys = [], hi = [], lines = [], labels = [];
+  const add = (pts, cls, holes) => polys.push({ pts, cls, holes });
+  const UX = [0, 1, 0], UZ = [0, 0, 1], UW = [1, 0, 0];
+  add(qZ(0, 0, 429, 0, 306), "l-acr");
+  add(qY(0, 0, 429, 0, 363), "l-acr"); add(qY(306, 0, 429, 0, 363), "l-acr");
+  add(qX(0, 0, 306, 0, 363), "l-acr"); add(qX(429, 0, 306, 0, 363), "l-acr");
+  add(qX(304.5, 0, 306, 0, 363), "l-acr", [circ3([304.5, 153, 310], 38, UX, UZ), circ3([304.5, 153, 55], 38, UX, UZ)]);
+  for (const zc of [310, 55]) add(qX(276, 113, 193, zc - 40, zc + 40), "l-fan", [circ3([276, 153, zc], 38, UX, UZ)]);
+  const g0 = 80.5, g1 = 225.5, gy = 368, gz0 = 180, gz1 = 361;
+  add(qY(gy, g0, g1, gz0, gz1), "l-gab"); add(qX(g0, 306, gy, gz0, gz1), "l-gab"); add(qX(g1, 306, gy, gz0, gz1), "l-gab");
+  add(qZ(gz1, g0, g1, 306, gy), "l-gab"); add(qZ(gz0, g0, g1, 306, gy), "l-gab");
+  const lift = key === "burlete" ? 120 : 0, zl = 366 + lift;
+  add(qZ(zl, 0, 304.25, 0, 306), "l-lid"); add(qZ(zl, 304.75, 429, 0, 306), "l-lid");
+  for (const [x, z, r] of [[178, 345, 6], [205, 345, 6], [150, 198, 4.1]]) add(circ3([x, 306, z], r, UW, UZ, 24), "l-hole");
+  lines.push({ a: [150, 306, 198], b: [150, 266, 198], cls: "l-probe" });
+  if (key === "goma") {
+    for (const zc of [310, 55]) hi.push({ pts: qX(302, 113, 193, zc - 40, zc + 40), holes: [circ3([302, 153, zc], 38, UX, UZ)], cls: "l-new" });
+    labels.push({ at: [302, 193, 392], t: "goma EVA ×2", dx: 6, dy: -4 });
+    labels.push({ at: [214, 0, 0], t: "frente", dy: 16, anchor: "middle", mut: true });
+  }
+  if (key === "burlete") {
+    for (const [x0, x1] of [[2, 302.2], [306.8, 427]]) hi.push({ pts: qZ(zl - 3.2, x0, x1, 2, 304), cls: "l-ring" });
+    for (const [x, y] of [[0, 0], [429, 0], [429, 306], [0, 306]]) lines.push({ a: [x, y, 366], b: [x, y, zl - 3], cls: "l-guide" });
+    labels.push({ at: [214, 0, zl], t: "burlete bajo las 2 tapas", dy: -12, anchor: "middle" });
+    labels.push({ at: [214, 0, 0], t: "frente", dy: 16, anchor: "middle", mut: true });
+  }
+  if (key === "prensaestopas") {
+    for (const x of [178, 205]) hi.push({ pts: circ3([x, 306.5, 345], 9, UW, UZ, 24), cls: "l-new" });
+    labels.push({ at: [153, gy, gz1 + 20], t: "2 prensaestopas", dy: -10, anchor: "middle" });
+    labels.push({ at: [153, gy, gz0], t: "gabinete", dy: 18, anchor: "middle", mut: true });
+  }
+  if (key === "silicona") {
+    hi.push({ pts: circ3([150, 306.5, 198], 9, UW, UZ, 24), cls: "l-ring" });
+    labels.push({ at: [153, gy, gz1 + 20], t: "silicona en la sonda", dy: -10, anchor: "middle" });
+    labels.push({ at: [153, gy, gz0], t: "gabinete", dy: 18, anchor: "middle", mut: true });
+  }
+  // encuadre
+  let mnx = 1e9, mny = 1e9, mxx = -1e9, mxy = -1e9;
+  for (const p of [...polys, ...hi]) for (const q of p.pts) { const r = P(q); mnx = Math.min(mnx, r[0]); mxx = Math.max(mxx, r[0]); mny = Math.min(mny, r[1]); mxy = Math.max(mxy, r[1]); }
+  const W = 320, Hh = 250, pad = 24, sc = Math.min((W - 2 * pad) / (mxx - mnx), (Hh - 2 * pad) / (mxy - mny));
+  const ox = (W - (mxx - mnx) * sc) / 2 - mnx * sc, oy = (Hh - (mxy - mny) * sc) / 2 - mny * sc;
+  const S = q => { const r = P(q); return [ox + r[0] * sc, oy + r[1] * sc]; };
+  const path = pts => "M" + pts.map(q => S(q).map(v => v.toFixed(1)).join(" ")).join(" L") + " Z";
+  for (const p of polys) p.depth = p.pts.reduce((s, q) => s + P(q)[2], 0) / p.pts.length;
+  polys.sort((a, b) => b.depth - a.depth);
+  const draw = p => { let d = path(p.pts); if (p.holes) for (const h of p.holes) d += " " + path(h); el("path", { d, class: p.cls, "fill-rule": "evenodd" }, svg); };
+  polys.forEach(draw);
+  for (const l of lines) { const a = S(l.a), b = S(l.b); line(svg, a[0].toFixed(1), a[1].toFixed(1), b[0].toFixed(1), b[1].toFixed(1), l.cls); }
+  hi.forEach(draw);
+  for (const L of labels) { const [x, y] = S(L.at); txt(svg, (x + (L.dx || 0)).toFixed(1), (y + (L.dy || 0)).toFixed(1), L.t, "l-txt" + (L.mut ? " mut" : ""), L.anchor); }
+}
+
+/* ---------- estado y controles ---------- */
+const $ = id => document.getElementById(id);
+const fig = $("fig"), loc = $("loc"), subsEl = $("subs"), estado = $("estado"), barra = $("barra"), play = $("play");
+let cur = 0, t = 0, playing = !reduced, upd = null, last = null, subBtns = [];
+
+scenes.forEach((sc, i) => {
+  const btn = document.createElement("button");
+  btn.type = "button"; btn.className = "tab"; btn.id = "tab-" + sc.key;
+  btn.setAttribute("role", "tab"); btn.setAttribute("aria-controls", "panel");
+  btn.innerHTML = `<span class="num">${i + 1}</span><span class="nm">${sc.tab}</span>`;
+  btn.addEventListener("click", () => show(i));
+  $("tabs").appendChild(btn);
+});
+
+function show(i, noHash) {
+  cur = i; const sc = scenes[i];
+  t = reduced ? sc.D + 0.01 : 0;
+  fig.textContent = ""; defs(fig); upd = sc.build(fig);
+  drawLoc(loc, sc.key);
+  $("titulo").textContent = `Paso ${i + 1} · ${sc.title}`;
+  $("vista").textContent = sc.vista;
+  $("nota").innerHTML = sc.nota;
+  subsEl.textContent = ""; subBtns = [];
+  sc.subs.forEach(([a, e, s]) => {
+    const li = document.createElement("li"), b = document.createElement("button");
+    b.type = "button"; b.textContent = s;
+    b.addEventListener("click", () => { t = playing ? a : e - 0.001; render(); });
+    li.appendChild(b); subsEl.appendChild(li); subBtns.push(b);
+  });
+  document.querySelectorAll(".tab").forEach((b, j) => b.setAttribute("aria-selected", j === i ? "true" : "false"));
+  const pv = $("prev"), nx = $("next");
+  pv.disabled = i === 0; pv.textContent = i === 0 ? "← Anterior" : `← ${scenes[i - 1].tab}`;
+  nx.disabled = i === scenes.length - 1; nx.textContent = i === scenes.length - 1 ? "Siguiente →" : `Siguiente: ${scenes[i + 1].tab} →`;
+  if (!noHash) { try { if (location.hash !== "#" + sc.key) location.hash = sc.key; } catch (e) {} }
+  const fs = document.querySelector(".figscroll");
+  fs.scrollLeft = Math.max(0, (fs.scrollWidth - fs.clientWidth) * 0.6);   // en celular, muestra la zona con las piezas nuevas
+  render();
+}
+function render() {
+  const sc = scenes[cur], tt = Math.min(t, sc.D);
+  upd(tt);
+  barra.style.width = (100 * tt / sc.D).toFixed(1) + "%";
+  subBtns.forEach((b, j) => { const [a, e] = sc.subs[j]; b.classList.toggle("now", t >= a && t < e); b.classList.toggle("done", t >= e); });
+  const first = sc.subs[0][0], lastStart = sc.subs[sc.subs.length - 1][0];
+  if (t < first) { estado.className = "estado antes"; estado.textContent = sc.antes; }
+  else if (t >= lastStart) { estado.className = "estado listo"; estado.textContent = sc.listo; }
+  else { const k = sc.subs.findIndex(([a, e]) => t >= a && t < e); estado.className = "estado paso"; estado.textContent = `Paso ${k + 1} de ${sc.subs.length}`; }
+  play.textContent = playing ? "Pausa" : "Reproducir";
+}
+function frame(ts) {
+  if (last == null) last = ts;
+  const dt = Math.min(0.1, (ts - last) / 1000); last = ts;
+  if (playing) { const sc = scenes[cur]; t += dt; if (t > sc.D + sc.hold) t = 0; render(); }
+  requestAnimationFrame(frame);
+}
+play.addEventListener("click", () => { playing = !playing; if (playing && t >= scenes[cur].D) t = 0; render(); });
+$("replay").addEventListener("click", () => { t = 0; playing = true; render(); });
+$("prev").addEventListener("click", () => { if (cur > 0) show(cur - 1); });
+$("next").addEventListener("click", () => { if (cur < scenes.length - 1) show(cur + 1); });
+const fromHash = () => { const k = (location.hash || "").slice(1); const i = scenes.findIndex(s => s.key === k); return i; };
+window.addEventListener("hashchange", () => { const i = fromHash(); if (i >= 0 && i !== cur) show(i, true); });
+const i0 = fromHash();
+show(i0 >= 0 ? i0 : 0, true);
+requestAnimationFrame(frame);
+})();
+</script>

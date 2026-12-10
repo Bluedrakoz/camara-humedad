@@ -1,0 +1,455 @@
+<title>Armado Cámara v3b</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Banco de taller: visor 3D grande a la izquierda, ficha del paso a la derecha (abajo en el celular). */
+:root {
+  --bg: #eef1f3; --panel: #fbfcfc; --fg: #1b2228; --muted: #5d6973; --line: #d3dae0;
+  --accent: #d9581f; --accent-soft: #fbe6da; --scene: #e3e8ec; --chip: #eef2f5;
+  --display: "Archivo", "Arial Narrow", system-ui, sans-serif;
+  --sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12171b; --panel: #192026; --fg: #e5eaee; --muted: #94a1ab; --line: #2c363e;
+  --accent: #f07a3e; --accent-soft: #3a2418; --scene: #1d252c; --chip: #222b32; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #12171b; --panel: #192026; --fg: #e5eaee; --muted: #94a1ab; --line: #2c363e;
+  --accent: #f07a3e; --accent-soft: #3a2418; --scene: #1d252c; --chip: #222b32; color-scheme: dark; }
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.5 var(--sans); }
+.app { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 380px; }
+#vista { position: relative; min-height: 0; background: var(--scene); }
+#lienzo { display: block; width: 100%; height: 100%; touch-action: none; }
+.marca { position: absolute; top: 14px; left: max(16px, env(safe-area-inset-left, 0px)); display: grid; gap: 2px; pointer-events: none; }
+.marca b { font: 800 22px/1 var(--display); font-stretch: 80%; letter-spacing: .01em; text-transform: uppercase; }
+.marca span { font: 500 12px var(--mono); color: var(--muted); }
+.ayuda { position: absolute; left: max(16px, env(safe-area-inset-left, 0px)); bottom: 12px; font-size: 12px; color: var(--muted); }
+.panel { background: var(--panel); border-left: 1px solid var(--line); min-height: 0; overflow-y: auto;
+  padding-block: 18px 24px; padding-left: 20px; padding-right: max(20px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 16px; }
+.progreso { display: flex; gap: 3px; }
+.progreso i { flex: 1; height: 5px; border-radius: 1px; background: var(--line); cursor: pointer; }
+.progreso i.hecho { background: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.progreso i.ahora { background: var(--accent); }
+.num { font: 500 12px var(--mono); color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+h1 { font: 800 30px/1.02 var(--display); font-stretch: 78%; margin: 4px 0 0; text-wrap: balance; }
+.grupo { font: 600 12px var(--sans); color: var(--accent); letter-spacing: .08em; text-transform: uppercase; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-flex; gap: 6px; align-items: baseline; background: var(--chip); border: 1px solid var(--line);
+  border-radius: 4px; padding: 3px 8px; font-size: 13px; }
+.chip b { font: 500 12px var(--mono); color: var(--accent); }
+.chip .color { width: 9px; height: 9px; border-radius: 2px; align-self: center; border: 1px solid var(--line); }
+ol.pasos { margin: 0; padding-left: 20px; display: grid; gap: 7px; }
+ol.pasos li { padding-left: 2px; }
+.dato { background: var(--accent-soft); border-radius: 4px; padding: 9px 12px; font-size: 14px; }
+.dato b { font-weight: 600; }
+.controles { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; }
+button { font: 600 14px var(--sans); color: var(--fg); background: transparent; border: 1px solid var(--line);
+  border-radius: 6px; padding: 9px 14px; cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { opacity: .4; cursor: default; }
+button.principal { background: var(--accent); border-color: var(--accent); color: #fff; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.secundarios { display: flex; gap: 8px; flex-wrap: wrap; }
+.secundarios button { font-size: 13px; padding: 6px 10px; font-weight: 500; }
+details { border-top: 1px solid var(--line); padding-top: 12px; }
+summary { cursor: pointer; font: 600 12px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.indice { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 2px; }
+.indice button { width: 100%; text-align: left; border: 0; padding: 5px 6px; font-weight: 400; font-size: 13.5px;
+  display: grid; grid-template-columns: 26px 1fr; border-radius: 4px; }
+.indice button span { font: 500 12px var(--mono); color: var(--muted); padding-top: 1px; }
+.indice button[aria-current="step"] { background: var(--accent-soft); }
+@media (max-width: 820px) {
+  .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: 52% 48%; }
+  .panel { border-left: 0; border-top: 1px solid var(--line); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  h1 { font-size: 25px; }
+  .ayuda { display: none; }
+}
+</style>
+
+<div class="app">
+  <div id="vista">
+    <canvas id="lienzo" aria-label="Animación 3D del armado de la cámara v3b"></canvas>
+    <div class="marca"><b>Cámara climática v3b</b><span>300 × 300 × 360 mm · acrílico 3 mm</span></div>
+    <div class="ayuda">Arrastra para girar · rueda para acercar · flechas ← → para cambiar de paso</div>
+  </div>
+  <aside class="panel">
+    <div class="progreso" id="progreso" aria-hidden="true"></div>
+    <div>
+      <div class="num" id="num">Paso 1 de 19</div>
+      <h1 id="titulo">Base</h1>
+    </div>
+    <div class="grupo" id="grupo"></div>
+    <div class="chips" id="chips"></div>
+    <ol class="pasos" id="pasos"></ol>
+    <div class="dato" id="dato"></div>
+    <div class="controles">
+      <button id="ant" aria-label="Paso anterior">← Anterior</button>
+      <button id="rep">↻ Repetir</button>
+      <button id="sig" class="principal" aria-label="Paso siguiente">Siguiente →</button>
+    </div>
+    <div class="secundarios">
+      <button id="auto">▶ Reproducir todo</button>
+      <button id="inicio">Volver al inicio</button>
+    </div>
+    <details open>
+      <summary>Todos los pasos</summary>
+      <ol class="indice" id="indice"></ol>
+    </details>
+  </aside>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+// Medidas en mm, mismo origen que generar_cortes_v3.py: x largo, y fondo (frente -> atrás), z alto.
+const T = 3, CAM_X = 300, SEC_X = 120, FONDO = 300, ALTO = 360;
+const X = T + CAM_X + T + SEC_X + T, Y = T + FONDO + T, Z = T + ALTO, YI = Y - T, DIV = T + CAM_X;
+const FAN_Y = T + FONDO / 2, FANS = [T + 310, T + 55], CAN = 20, YC = YI - 15, ZARR = Z - 8 - CAN;
+const GAB = { x0: 80.5, x1: 225.5, z0: 180, z1: 361 };
+const P = (x, y, z) => new THREE.Vector3(x - X / 2, z, -(y - Y / 2));
+const D = (dx, dy, dz) => new THREE.Vector3(dx, dz, -dy);
+
+const canvas = document.getElementById("lienzo");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(35, 1, 5, 8000);
+const controls = new THREE.OrbitControls(camera, canvas);
+controls.enableDamping = true;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a96a3, 0.95));
+const sol = new THREE.DirectionalLight(0xffffff, 0.7); sol.position.set(500, 900, 700); scene.add(sol);
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function tema() { scene.background = new THREE.Color(css("--scene")); }
+tema();
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", tema);
+new MutationObserver(tema).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+// Colores del plan actual
+const COL = {
+  blanco: { c: 0xf2f2ee, b: 0x9ea3a9 }, azul: { c: 0x1f5fbf, b: 0x0f3a7a },
+  transparente: { c: 0xdcefff, b: 0x4f8fc9, o: 0.16 }, rack: { c: 0x9aa6b1, b: 0x6d7883, o: 0.35 },
+  oscuro: { c: 0x23272c, b: 0x111111 }, eva: { c: 0x3a3f45, b: 0x1b1e21 }, pcb: { c: 0x1f5a3a, b: 0x0f3320 },
+  metal: { c: 0xb9bec4, b: 0x7c8288 }, conector: { c: 0xf2f2ee, b: 0x8c9196 }, silica: { c: 0xe89a2c, b: 0xa86a17 },
+};
+const BORDE_ACTIVO = new THREE.LineBasicMaterial({ color: 0xd9581f });
+function material(clave) {
+  const k = COL[clave];
+  const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(k.c).convertSRGBToLinear(), roughness: k.o ? 0.15 : 0.45,
+    transparent: !!k.o, opacity: k.o || 1, depthWrite: !k.o, side: THREE.DoubleSide });
+  m.userData.borde = new THREE.LineBasicMaterial({ color: new THREE.Color(k.b).convertSRGBToLinear(), transparent: true, opacity: 0.9 });
+  return m;
+}
+
+// Cada pieza: su malla, el paso en que aparece y desde dónde llega (desplazamiento en mm).
+const piezas = [];
+function agregar(paso, geo, pos, clave, desde, rot) {
+  const mat = material(clave);
+  const m = new THREE.Mesh(geo, mat);
+  if (rot) rot(m);
+  m.position.copy(pos);
+  const borde = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 25), mat.userData.borde);
+  m.add(borde);
+  m.renderOrder = COL[clave].o ? 3 : 1;
+  scene.add(m);
+  piezas.push({ m, borde, paso, final: pos.clone(), desde: D(...desde), retraso: 0 });
+  return piezas[piezas.length - 1];
+}
+function caja(paso, a, b, clave, desde, retraso = 0) {
+  const geo = new THREE.BoxGeometry(b[0] - a[0], b[2] - a[2], b[1] - a[1]);
+  const p = agregar(paso, geo, P((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), clave, desde);
+  p.retraso = retraso; return p;
+}
+function cilindro(paso, c, r, largo, eje, clave, desde, retraso = 0) {
+  const geo = new THREE.CylinderGeometry(r, r, largo, 40);
+  const p = agregar(paso, geo, P(...c), clave, desde, (m) => {
+    if (eje === "x") m.rotation.z = Math.PI / 2;
+    if (eje === "y") m.rotation.x = Math.PI / 2;
+  });
+  p.retraso = retraso; return p;
+}
+// Frente de la cuna: herradura con el agujero de 76 mm abierto arriba
+function frenteCuna(paso, zc, desde, retraso) {
+  const U = (y) => -(y - Y / 2), y0 = FAN_Y - 47.5, y1 = FAN_Y + 47.5, z0 = zc - 47.5, z1 = zc + 32, cz = zc - 0.5, r = 38;
+  const s = new THREE.Shape(), cu = U(FAN_Y), dz = Math.sqrt(r * r - (z1 - cz) ** 2), al = Math.atan2(z1 - cz, dz);
+  s.moveTo(U(y0), z0); s.lineTo(U(y0), z1); s.lineTo(cu + dz, z1);
+  s.absarc(cu, cz, r, al, Math.PI - al, true);
+  s.lineTo(U(y1), z1); s.lineTo(U(y1), z0); s.lineTo(U(y0), z0);
+  const geo = new THREE.ExtrudeGeometry(s, { depth: T, bevelEnabled: false, curveSegments: 40 });
+  const p = agregar(paso, geo, new THREE.Vector3(DIV - 27 - X / 2, 0, 0), "blanco", desde, (m) => { m.rotation.y = -Math.PI / 2; });
+  p.retraso = retraso; return p;
+}
+
+// ---------------- piezas, paso por paso ----------------
+let n = 0;
+// 1 base
+caja(n, [0, 0, 0], [X, Y, T], "azul", [0, 0, -160]);
+// 2 divisor
+caja(++n, [DIV, T, T], [DIV + T, YI, Z], "blanco", [0, 0, 260]);
+// 3 pared de atrás
+caja(++n, [0, YI, T], [X, Y, Z], "azul", [0, 220, 0]);
+// 4 laterales
+caja(++n, [0, T, T], [T, YI, Z], "blanco", [-220, 0, 0]);
+caja(n, [X - T, T, T], [X, YI, Z], "blanco", [220, 0, 0], 0.25);
+// 5 goma EVA
+n++;
+FANS.forEach((zc, i) => caja(n, [DIV - 2, FAN_Y - 40, zc - 40.5], [DIV, FAN_Y + 40, zc + 39.5], "eva", [-140, 0, 0], i * 0.2));
+// 6 cunas
+n++;
+FANS.forEach((zc, i) => {
+  const r0 = i * 0.5;
+  caja(n, [DIV - 27, FAN_Y - 43.5, zc - 40.5], [DIV, FAN_Y - 40.5, zc + 32], "blanco", [-170, -40, 0], r0);
+  caja(n, [DIV - 27, FAN_Y + 40.5, zc - 40.5], [DIV, FAN_Y + 43.5, zc + 32], "blanco", [-170, 40, 0], r0 + 0.1);
+  caja(n, [DIV - 27, FAN_Y - 47.5, zc - 43.5], [DIV, FAN_Y + 47.5, zc - 40.5], "blanco", [-170, 0, -40], r0 + 0.2);
+  frenteCuna(n, zc, [-230, 0, 0], r0 + 0.3);
+});
+// 7 ventiladores (entran deslizando desde arriba)
+n++;
+FANS.forEach((zc, i) => {
+  const x1 = DIV - 2, x0 = x1 - 25, z0 = zc - 40.5;
+  caja(n, [x0, FAN_Y - 40, z0], [x1, FAN_Y + 40, z0 + 80], "oscuro", [0, 0, 150], i * 0.4);
+  cilindro(n, [x0 - 0.6, FAN_Y, zc - 0.5], 37, 1.2, "x", "metal", [0, 0, 150], i * 0.4);
+  cilindro(n, [x0 - 1.5, FAN_Y, zc - 0.5], 14, 3, "x", "oscuro", [0, 0, 150], i * 0.4);
+});
+// 8 canaletas de esquina
+n++;
+caja(n, [T, YC - T, T], [T + CAN, YC, ZARR + CAN], "blanco", [0, -170, 0]);
+caja(n, [T + CAN - T, YC - T, T], [T + CAN, YI, ZARR], "blanco", [0, -170, 0]);
+caja(n, [DIV - CAN, YC - T, T], [DIV, YC, ZARR + CAN], "blanco", [0, -170, 0], 0.35);
+caja(n, [DIV - CAN, YC - T, T], [DIV - CAN + T, YI, ZARR], "blanco", [0, -170, 0], 0.35);
+// 9 canaleta de arriba
+n++;
+caja(n, [T + CAN + 0.3, YC - T, ZARR - T], [DIV - CAN - 0.3, YI, ZARR], "blanco", [0, 0, 130]);
+caja(n, [T + CAN + 0.3, YC - T, ZARR - T], [DIV - CAN - 0.3, YC, ZARR + CAN], "blanco", [0, 0, 130]);
+// 10 canaletas cortas + conectores
+n++;
+FANS.forEach((zc, i) => {
+  const z = zc + 22;
+  caja(n, [DIV - 18, FAN_Y + 43.5, z], [DIV, YC - T, z + T], "blanco", [-120, 0, 0], i * 0.35);
+  caja(n, [DIV - 18, FAN_Y + 43.5, z], [DIV - 15, YC - T, z + 12], "blanco", [-120, 0, 0], i * 0.35);
+  caja(n, [DIV - 12, FAN_Y + 64, z + T], [DIV - 4, FAN_Y + 74, z + T + 6], "conector", [0, 0, 90], 0.8 + i * 0.2);
+});
+// 11 sonda y pasacables
+n++;
+cilindro(n, [150, Y - 20, 198], 4, 40, "y", "metal", [0, 160, 0]);
+cilindro(n, [150, Y + 7.5, 198], 4.55, 15, "y", "pcb", [0, 160, 0]);
+cilindro(n, [150, Y + 27.5, 198], 3.05, 25, "y", "pcb", [0, 160, 0]);
+[178, 205].forEach((x, i) => cilindro(n, [x, YI + T / 2, 345], 6, T + 4, "y", "eva", [0, 120, 0], 0.3 + i * 0.15));
+// 12 gabinete: costados y piso
+n++;
+caja(n, [GAB.x0, Y, GAB.z0], [GAB.x0 + T, Y + 62, GAB.z1], "azul", [0, 160, 0]);
+caja(n, [GAB.x1 - T, Y, GAB.z0], [GAB.x1, Y + 62, GAB.z1], "azul", [0, 160, 0], 0.15);
+caja(n, [GAB.x0, Y, GAB.z0], [GAB.x1, Y + 62, GAB.z0 + T], "azul", [0, 160, 0], 0.3);
+// 13 guías de la placa
+n++;
+[[GAB.x0 + T, GAB.x0 + T + 9], [GAB.x1 - T - 9, GAB.x1 - T]].forEach(([a, b], i) => {
+  caja(n, [a, Y, GAB.z0 + T], [b, Y + 12, 336], "azul", [0, 0, 160], i * 0.3);
+  caja(n, [a, Y + 13.8, GAB.z0 + T], [b, Y + 20, 336], "azul", [0, 0, 160], i * 0.3);
+  caja(n, [a, Y + 12, GAB.z0 + T], [b, Y + 13.8, 236], "azul", [0, 0, 160], i * 0.3);
+});
+// 14 placa
+n++;
+caja(n, [89.5, Y + 12, 236], [216.5, Y + 13.6, 322.4], "pcb", [0, 0, 170]);
+caja(n, [112, Y + 13.6, 292], [130, Y + 16.8, 317], "metal", [0, 0, 170]);
+// 15 tapas del gabinete
+n++;
+caja(n, [GAB.x0 + T, Y + 56, GAB.z0 + T], [GAB.x1 - T, Y + 59, GAB.z1], "azul", [0, 110, 0]);
+caja(n, [GAB.x0, Y, GAB.z1], [GAB.x1, Y + 62, GAB.z1 + T], "azul", [0, 0, 120], 0.4);
+// 16 canaleta exterior
+n++;
+caja(n, [196, Y, T], [199, Y + 18, GAB.z0], "blanco", [0, 120, 0]);
+caja(n, [213, Y, T], [216, Y + 18, GAB.z0], "blanco", [0, 120, 0], 0.1);
+caja(n, [196, Y + 15, T], [216, Y + 18, GAB.z0], "blanco", [0, 120, 0], 0.25);
+// 17 frente transparente
+caja(++n, [0, 0, T], [X, T, Z], "transparente", [0, -260, 0]);
+// 18 rack de sílica
+n++;
+const RX0 = DIV + T + 2, RX1 = X - T - 2;
+caja(n, [RX0, T + 2, T], [RX0 + T, YI - 2, Z - 6], "rack", [0, 0, 380]);
+caja(n, [RX1 - T, T + 2, T], [RX1, YI - 2, Z - 6], "rack", [0, 0, 380]);
+[250, 180, 110].forEach((zs, i) => {
+  const ya = i % 2 === 0 ? T + 2 : YI - 2 - 236;
+  caja(n, [RX0 + T, ya, T + zs - T], [RX1 - T, ya + 236, T + zs], "rack", [0, 0, 380]);
+  caja(n, [RX0 + T + 4, ya + 6, T + zs], [RX1 - T - 4, ya + 230, T + zs + 14], "silica", [0, 0, 380]);
+});
+// 19 tapas (las que ya tienen)
+n++;
+const t1 = DIV + T / 2 - 0.25;
+caja(n, [0, 0, Z], [t1, Y, Z + T], "transparente", [0, 0, 170]);
+caja(n, [T + 1, T + 1, Z - T], [DIV - 1, YI - 1, Z], "transparente", [0, 0, 170]);
+caja(n, [t1 + 0.5, 0, Z], [X, Y, Z + T], "transparente", [0, 0, 170], 0.3);
+caja(n, [t1 / 2 - 40, Y / 2 - 1.5, Z + T], [t1 / 2 + 40, Y / 2 + 1.5, Z + T + 25], "transparente", [0, 0, 170]);
+caja(n, [(t1 + X) / 2 - 40, Y / 2 - 1.5, Z + T], [(t1 + X) / 2 + 40, Y / 2 + 1.5, Z + T + 25], "transparente", [0, 0, 170], 0.3);
+
+// ---------------- textos de cada paso ----------------
+const VISTA = {
+  iso: [[620, 520, 760], [0, 160, 0]], base: [[520, 620, 640], [0, 40, 0]], cuna: [[-380, 380, 600], [60, 190, 0]],
+  ventilador: [[-75, 430, 205], [73, 300, 0]], canaletas: [[-61, 440, 580], [-61, 200, -137]],
+  canalCorta: [[-120, 330, 220], [60, 210, -70]], atras: [[160, 360, -700], [-40, 220, -153]],
+  placa: [[80, 340, -560], [-61, 265, -183]], exterior: [[200, 240, -620], [-10, 110, -163]],
+  frente: [[260, 380, 900], [0, 170, 0]], secador: [[700, 560, 480], [150, 170, 0]], final: [[-560, 520, 760], [0, 170, 0]],
+};
+const PASOS = [
+  { t: "Base", g: "Caja", v: "base", p: [["04", "Base", "azul"]],
+    i: ["Pon la base en la mesa con las ranuras del divisor hacia arriba.", "Revisa que la mesa esté plana: la base define la escuadra de toda la caja."],
+    d: "Primero arma toda la caja en seco, sin pegamento. Pega solo cuando todo calce." },
+  { t: "Divisor", g: "Caja", v: "iso", p: [["05", "Divisor", "blanco"]],
+    i: ["Mete las 3 pestañas de abajo del divisor en las ranuras de la base.", "Los agujeros de 76 mm y las 4 ranuras por ventilador quedan hacia la cámara (izquierda)."],
+    d: "El divisor separa la cámara (300 mm) del secador (120 mm). No cambia respecto a la v3." },
+  { t: "Pared de atrás", g: "Caja", v: "atras", p: [["02", "Atrás", "azul"]],
+    i: ["Encaja la pared de atrás en la base y en las pestañas del divisor.", "Mírala desde afuera: los 2 agujeros de 12 mm quedan arriba y las ranuras del gabinete al centro."],
+    d: "La cara de afuera es la que lleva las ranuras del gabinete de la placa." },
+  { t: "Laterales", g: "Caja", v: "iso", p: [["03", "Lateral × 2", "blanco"]],
+    i: ["Encaja cada lateral en la base y en la pared de atrás: los dedos entran entre sí.", "Cuando todo calce, pega con cloroformo por dentro, pasando la jeringa por cada unión."],
+    d: "El cloroformo entra solo por capilaridad. No muevas la caja por 10 minutos." },
+  { t: "Goma EVA", g: "Ventiladores", v: "cuna", p: [["EVA", "Goma 2 mm × 2", "eva"]],
+    i: ["Corta 2 gomas con la plantilla: 80 × 80 mm con agujero de 76 mm.", "Pega cada una en el divisor, del lado de la cámara, centrada en su agujero."],
+    d: "La goma queda en el divisor: cuando cambies el ventilador no hay que despegarla." },
+  { t: "Cunas de los ventiladores", g: "Ventiladores", v: "cuna", p: [["43", "Lado × 4", "blanco"], ["42", "Piso × 2", "blanco"], ["41", "Frente × 2", "blanco"]],
+    i: ["Arma cada cuna en la mesa: los lados (43) entran con su pestaña chica en el piso (42) y el frente (41) recibe 4 pestañas de los lados y 2 del piso.",
+        "Pega la cuna sobre la mesa, con el frente apoyado.",
+        "Mete sus 4 pestañas largas en las ranuras del divisor y pega desde el lado del secador: quedan al ras."],
+    d: "La ranura chica de los lados va arriba, junto al divisor: ahí entra la canaleta del cable." },
+  { t: "Ventiladores", g: "Ventiladores", v: "ventilador", p: [["FAN", "Ventilador 80 × 25 × 2", "oscuro"]],
+    i: ["Baja cada ventilador desde arriba hasta que se apoye en el piso de la cuna.", "El cable va en la esquina de arriba, del lado de la pared de atrás.",
+        "Arriba: la flecha de aire apunta al divisor. Abajo: apunta hacia la cámara."],
+    d: "Nada se pega al ventilador. Para cambiarlo se toma por los lados (sobresale 7,5 mm) y se tira hacia arriba." },
+  { t: "Canaletas de esquina", g: "Canaletas", v: "canaletas", p: [["46", "Tapa derecha", "blanco"], ["47", "Tapa izquierda", "blanco"], ["48", "Lado × 2", "blanco"]],
+    i: ["Arma cada L en la mesa: los dedos de la tapa entran en los del lado. Pega.", "Deja los cables en la esquina y pon la L encima: así no hay que enhebrarlos.",
+        "La 46 (con 2 muescas) va junto al divisor; la 47 (con ventana abajo) junto al lateral izquierdo. Empuja contra la esquina y pega por los 2 bordes."],
+    d: "Por la ventana de abajo de la 47 entra el cable del humidificador." },
+  { t: "Canaleta de arriba", g: "Canaletas", v: "canaletas", p: [["49", "Piso", "blanco"], ["50", "Tapa", "blanco"]],
+    i: ["Arma la L (piso + tapa) en la mesa y pega.", "Las pestañas de las puntas se apoyan en las muescas de arriba de los lados de las esquinas. El piso toca la pared de atrás. Pega."],
+    d: "Pasa por delante de los 2 agujeros de 12 mm: por ahí salen todos los cables al gabinete." },
+  { t: "Canaletas de los ventiladores", g: "Canaletas", v: "canalCorta", p: [["44", "Piso × 2", "blanco"], ["45", "Lado × 2", "blanco"], ["", "Conector 2 pines × 2", "conector"]],
+    i: ["Arma las 2 L y pega.", "La pestaña chica entra en la ranura del lado de la cuna y la punta ancha en la muesca de la canaleta de la esquina.",
+        "Pon un conector de 2 pines en el cable de cada ventilador, dentro de esta canaleta."],
+    d: "El conector es lo único que se desconecta para cambiar un ventilador." },
+  { t: "Sonda y pasacables", g: "Cables", v: "atras", p: [["SHT30", "Sonda Ø 8", "metal"], ["", "Pasacable 12 mm × 2", "eva"]],
+    i: ["Pasa la sonda SHT30 por el agujero de 8,2 mm desde afuera: la base de 9,1 mm hace tope.", "Pon los pasacables de goma en los 2 agujeros de 12 mm y pasa los cables.",
+        "Sella todo por fuera con silicona."],
+    d: "El cable de la sonda queda entero dentro del gabinete: no hay cable del sensor dentro de la cámara." },
+  { t: "Gabinete: costados y piso", g: "Placa", v: "placa", p: [["51", "Costado × 2", "azul"], ["52", "Piso", "azul"]],
+    i: ["Une costados y piso por los dedos.", "Mete sus pestañas en las ranuras de la pared de atrás y pega por pestañas y dedos."],
+    d: "El piso tiene el agujero de 8 mm de la 12 V y 2 ranuras para la tapa frontal y 2 para la canaleta exterior." },
+  { t: "Guías de la placa", g: "Placa", v: "placa", p: [["54", "Espaciador × 2", "azul"], ["53", "Guía × 4", "azul"]],
+    i: ["En cada costado: primero el espaciador y encima 2 guías, todo plano contra el costado.", "Apóyalas en el piso y contra la pared: se alinean solas. Pega capa sobre capa y aprieta 1 minuto."],
+    d: "Las ranuras de las guías miran hacia adentro, una frente a la otra." },
+  { t: "Placa", g: "Placa", v: "placa", p: [["PCB", "Placa 127 × 86,4", "pcb"]],
+    i: ["Baja la placa desde arriba por las ranuras de las guías hasta el fondo.", "Conecta ventiladores, humidificador, sonda y 12 V."],
+    d: "Las guías cubren 3 mm de cada borde de la placa: deja esa franja sin componentes." },
+  { t: "Tapas del gabinete", g: "Placa", v: "placa", p: [["25", "Tapa frontal", "azul"], ["26–28", "Tapa, tapón y ceja", "azul"]],
+    i: ["La tapa frontal entra con sus 2 pestañas en el piso.", "La tapa de arriba (con tapón y ceja pegados abajo) la sujeta. Se saca para llegar a la placa."],
+    d: "Sin cambios respecto a la v3: si ya las cortaron, sirven." },
+  { t: "Canaleta exterior de 12 V", g: "Cables", v: "exterior", p: [["55", "Lado × 2", "blanco"], ["56", "Tapa", "blanco"]],
+    i: ["Arma la U (2 lados + tapa) por los dedos.", "Las pestañas de arriba entran en las ranuras del piso del gabinete. Pega contra la pared."],
+    d: "El cable de 12 V baja por aquí hasta la fuente." },
+  { t: "Frente transparente", g: "Caja", v: "frente", p: [["01", "Frente", "transparente"]],
+    i: ["Encaja el frente en la base, los laterales y el divisor.", "Pega por dentro cuando todo esté en escuadra."],
+    d: "Se corta en el acrílico transparente que compran: mínimo 44 × 37,5 cm (archivo transparente_plancha_1.dxf)." },
+  { t: "Rack de sílica", g: "Secador", v: "secador", p: [["RACK", "Rack existente", "rack"]],
+    i: ["Baja el rack con las bolsas de sílica en el secador.", "Debe subir y bajar libre: las pestañas de las cunas quedan al ras del divisor."],
+    d: "Bandejas 1 y 3 hacia el frente y la 2 hacia atrás: el aire baja en zigzag." },
+  { t: "Tapas", g: "Caja", v: "final", p: [["06–09", "Tapas que ya tienen", "transparente"]],
+    i: ["Pon la tapa de la cámara (con su tapón) y la del secador.", "Listo: enciende y revisa que los 2 ventiladores giren en el sentido correcto."],
+    d: "Cámara terminada. Para cambiar un ventilador solo hay que sacar esta tapa." },
+];
+
+// ---------------- control de pasos y animación ----------------
+const reducido = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const DUR = reducido ? 0.01 : 1.3;
+let actual = 0, inicioAnim = 0, auto = null;
+let camDe = null, camA = null, tCam = 0;
+const el = (id) => document.getElementById(id);
+const sw = (clave) => `#${COL[clave].c.toString(16).padStart(6, "0")}`;
+
+PASOS.forEach((p, i) => {
+  el("progreso").append(Object.assign(document.createElement("i"), { onclick: () => ir(i) }));
+  const li = document.createElement("li"), b = document.createElement("button");
+  b.innerHTML = `<span>${String(i + 1).padStart(2, "0")}</span>${p.t}`;
+  b.addEventListener("click", () => ir(i));
+  li.append(b); el("indice").append(li);
+});
+
+function ir(i, mover = true) {
+  actual = Math.max(0, Math.min(PASOS.length - 1, i));
+  const p = PASOS[actual];
+  el("num").textContent = `Paso ${actual + 1} de ${PASOS.length}`;
+  el("titulo").textContent = p.t;
+  el("grupo").textContent = p.g;
+  el("chips").innerHTML = p.p.map(([num, nom, c]) =>
+    `<span class="chip"><span class="color" style="background:${sw(c)}"></span>${num ? `<b>${num}</b>` : ""}${nom}</span>`).join("");
+  el("pasos").innerHTML = p.i.map((t) => `<li>${t}</li>`).join("");
+  el("dato").innerHTML = p.d;
+  el("ant").disabled = actual === 0;
+  el("sig").disabled = actual === PASOS.length - 1;
+  [...el("progreso").children].forEach((b, k) => { b.className = k < actual ? "hecho" : k === actual ? "ahora" : ""; });
+  el("indice").querySelectorAll("button").forEach((b, k) => k === actual ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current"));
+  piezas.forEach((q) => {
+    q.m.visible = q.paso <= actual;
+    q.borde.material = q.paso === actual ? BORDE_ACTIVO : q.m.material.userData.borde;
+    q.m.material.emissive.setHex(q.paso === actual ? 0x3d1a08 : 0x000000);
+  });
+  inicioAnim = performance.now() / 1000;
+  if (mover) {
+    const [pos, obj] = VISTA[p.v];
+    camDe = [camera.position.clone(), controls.target.clone()];
+    camA = [new THREE.Vector3(...pos), new THREE.Vector3(...obj)];
+    tCam = inicioAnim;
+  }
+  try { history.replaceState(null, "", `#paso-${actual + 1}`); } catch (e) {}
+}
+const suave = (t) => t < 0 ? 0 : t > 1 ? 1 : 1 - Math.pow(1 - t, 3);
+
+el("ant").addEventListener("click", () => { pararAuto(); ir(actual - 1); });
+el("sig").addEventListener("click", () => { pararAuto(); ir(actual + 1); });
+el("rep").addEventListener("click", () => ir(actual, false));
+el("inicio").addEventListener("click", () => { pararAuto(); ir(0); });
+function pararAuto() { if (auto) { clearInterval(auto); auto = null; el("auto").textContent = "▶ Reproducir todo"; } }
+el("auto").addEventListener("click", () => {
+  if (auto) return pararAuto();
+  el("auto").textContent = "❚❚ Pausar";
+  if (actual === PASOS.length - 1) ir(0);
+  auto = setInterval(() => { if (actual >= PASOS.length - 1) return pararAuto(); ir(actual + 1); }, 4200);
+});
+addEventListener("keydown", (e) => {
+  if (e.target.closest && e.target.closest("input, textarea")) return;
+  if (e.key === "ArrowRight") { pararAuto(); ir(actual + 1); }
+  if (e.key === "ArrowLeft") { pararAuto(); ir(actual - 1); }
+});
+
+const desdeHash = () => { const m = /^#paso-(\d+)$/.exec(location.hash); return m ? +m[1] - 1 : 0; };
+addEventListener("hashchange", () => { const k = desdeHash(); if (k !== actual) ir(k); });
+const [p0, o0] = VISTA[PASOS[desdeHash()].v];
+camera.position.set(...p0); controls.target.set(...o0);
+ir(desdeHash(), false);
+
+function ajustar() {
+  const r = canvas.parentElement.getBoundingClientRect();
+  renderer.setSize(r.width, r.height, false);
+  camera.aspect = r.width / Math.max(r.height, 1); camera.updateProjectionMatrix();
+}
+new ResizeObserver(ajustar).observe(canvas.parentElement);
+ajustar();
+
+(function animar() {
+  const ahora = performance.now() / 1000;
+  piezas.forEach((q) => {
+    if (q.paso !== actual) { q.m.position.copy(q.final); return; }
+    const k = suave((ahora - inicioAnim - q.retraso * (reducido ? 0 : 1)) / DUR);
+    q.m.position.copy(q.final).addScaledVector(q.desde, 1 - k);
+  });
+  if (camA) {
+    const k = suave((ahora - tCam) / (reducido ? 0.01 : 1.1));
+    camera.position.lerpVectors(camDe[0], camA[0], k);
+    controls.target.lerpVectors(camDe[1], camA[1], k);
+    if (k >= 1) camA = null;
+  }
+  controls.update();
+  renderer.render(scene, camera);
+  requestAnimationFrame(animar);
+})();
+</script>

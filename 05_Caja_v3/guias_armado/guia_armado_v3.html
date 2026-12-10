@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Guía de armado · cámara climática v3</title>
+<style>
+@page { size: A4; margin: 15mm 14mm; }
+body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10.5pt; line-height: 1.45; color: #1b2129; }
+h1 { font-size: 21pt; margin: 0 0 4px; } .sub { color: #5d6874; margin: 0 0 12px; }
+h2 { font-size: 14pt; margin: 20px 0 8px; padding-bottom: 4px; border-bottom: 2px solid #d9682b; break-after: avoid; }
+h3 { font-size: 11pt; margin: 12px 0 4px; break-after: avoid; }
+p, li { margin: 4px 0; } ol, ul { padding-left: 20px; margin: 4px 0; }
+table { border-collapse: collapse; width: 100%; font-size: 9.5pt; }
+th, td { border: 1px solid #d5dbe2; padding: 3px 6px; text-align: left; }
+th { background: #f1f3f6; } td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr.grupo td { background: #fbeee6; font-weight: 600; }
+.aviso { border-left: 4px solid #d9682b; background: #fdf3ec; padding: 7px 10px; margin: 8px 0; break-inside: avoid; }
+.piezas { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: flex-end; margin: 6px 0; break-inside: avoid; }
+.pieza { margin: 0; text-align: center; } .pieza figcaption { font-size: 8.5pt; color: #5d6874; }
+.dibujo { break-inside: avoid; margin: 6px 0; }
+.salto { break-before: page; }
+.dibujo rect.c-blue { fill: #E6F1FB; stroke: #185FA5; stroke-width: .6; }
+.dibujo rect.c-coral { fill: #FAECE7; stroke: #993C1D; stroke-width: .6; }
+.dibujo rect.c-green { fill: #C0DD97; stroke: #3B6D11; stroke-width: .6; }
+.dibujo .th { font: 500 14px "Segoe UI", Arial, sans-serif; fill: #1b2129; }
+.dibujo .ts { font: 12px "Segoe UI", Arial, sans-serif; fill: #444441; }
+.dibujo .leader { stroke: #888780; stroke-width: .6; stroke-dasharray: 3 3; fill: none; }
+.dibujo .arr { stroke: #5d6874; stroke-width: 1.5; fill: none; }
+code { font-family: Consolas, monospace; font-size: 9.5pt; background: #f1f3f6; padding: 0 3px; }
+.vista { break-inside: avoid; } .vista img { width: 100%; max-height: 240mm; object-fit: contain; }
+</style></head><body>
+
+<h1>Guía de armado · cámara climática v3</h1>
+<p class="sub">Acrílico de 3 mm. Misma cámara (300 × 300 × 360 mm) y mismo secador que la v2: el modelo de IA se entrenó con ese microclima.</p>
+
+<h2>Archivos</h2>
+<ul>
+<li><code>cortes_laser/caja/todas_las_piezas.dxf</code>: todas las piezas juntas, repetidas según su cantidad.</li>
+<li><code>cortes_laser/caja/</code>: una pieza por archivo (DXF y SVG), para acomodarlas según el tamaño de la plancha.</li>
+<li><code>plantillas_no_acrilico/burlete_EVA_2mm_x2.svg</code>: se imprime en papel al 100 % y se corta la goma EVA a mano.</li>
+<li><code>generar_cortes_v3.py</code>: si el acrílico no mide 3 mm, cambia <code>T</code> y vuelve a ejecutarlo.</li>
+</ul>
+
+<div class="aviso"><b>Antes de cortar todo:</b>
+<ol>
+<li>Mide el acrílico con pie de metro. Si no es 3,0 mm, cambia <code>T</code> en el programa y vuelve a generar.</li>
+<li>En el programa de la láser, revisa que las unidades sean milímetros: el frente (01) debe medir 429 × 363 mm.</li>
+<li>Corta primero el divisor (05) y una pared lateral de marco (14) y prueba que la pestaña entra justa en su ranura.</li>
+<li>La ventana de J1 y las ranuras de ventilación de la tapa frontal (25) están en posiciones aproximadas: compáralas con la placa antes de cortar esa pieza.</li>
+</ol></div>
+
+<h2>Materiales</h2>
+<ul>
+<li>Acrílico transparente de 3 mm: unos 1,5 m² (las piezas suman 1,49 m² en rectángulos).</li>
+<li>Cloroformo (o pegamento para acrílico) y una jeringa con aguja fina. Usar con ventilación y guantes.</li>
+<li>Silicona neutra transparente. No acética: la acética corroe la electrónica.</li>
+<li>Goma EVA de 2 mm (un trozo de 20 × 10 cm alcanza para los 2 burletes).</li>
+<li>2 pasacables de goma para agujero de 12 mm.</li>
+<li>Burlete adhesivo para el borde de la tapa, como en la v2.</li>
+<li>Cinta de papel (masking) y una escuadra para sujetar mientras seca.</li>
+</ul>
+
+<h2>Piezas</h2>
+<table><tr><th>N°</th><th>Pieza</th><th>Cant.</th><th>Medida (mm)</th></tr>
+<tr class="grupo"><td colspan="4">Caja</td></tr>
+<tr><td>01</td><td>frente</td><td class="num">1</td><td class="num">429 × 363</td></tr>
+<tr><td>02</td><td>atras</td><td class="num">1</td><td class="num">429 × 363</td></tr>
+<tr><td>03</td><td>lateral</td><td class="num">2</td><td class="num">306 × 363</td></tr>
+<tr><td>04</td><td>base</td><td class="num">1</td><td class="num">429 × 306</td></tr>
+<tr><td>05</td><td>divisor</td><td class="num">1</td><td class="num">306 × 363</td></tr>
+<tr><td>06</td><td>tapa camara</td><td class="num">1</td><td class="num">304.2 × 306</td></tr>
+<tr><td>07</td><td>tapa secador</td><td class="num">1</td><td class="num">124.2 × 306</td></tr>
+<tr><td>08</td><td>tapon camara</td><td class="num">1</td><td class="num">298 × 298</td></tr>
+<tr><td>09</td><td>tapon secador</td><td class="num">1</td><td class="num">118 × 298</td></tr>
+<tr class="grupo"><td colspan="4">Rack de sílica</td></tr>
+<tr><td>10</td><td>lateral rack gel</td><td class="num">2</td><td class="num">296 × 354</td></tr>
+<tr><td>11</td><td>bandeja</td><td class="num">3</td><td class="num">116 × 236</td></tr>
+<tr class="grupo"><td colspan="4">Caja</td></tr>
+<tr><td>12</td><td>asa</td><td class="num">2</td><td class="num">80 × 25</td></tr>
+<tr class="grupo"><td colspan="4">Ventiladores</td></tr>
+<tr><td>13</td><td>marco pared horizontal</td><td class="num">4</td><td class="num">87 × 29</td></tr>
+<tr><td>14</td><td>marco pared lateral</td><td class="num">2</td><td class="num">81 × 32</td></tr>
+<tr><td>15</td><td>marco pared lateral cable</td><td class="num">2</td><td class="num">81 × 32</td></tr>
+<tr><td>16</td><td>aro ventilador</td><td class="num">2</td><td class="num">80.6 × 80.6</td></tr>
+<tr class="grupo"><td colspan="4">Canaletas</td></tr>
+<tr><td>17</td><td>canaleta esquina tapa</td><td class="num">2</td><td class="num">20 × 352</td></tr>
+<tr><td>18</td><td>canaleta esquina lado</td><td class="num">2</td><td class="num">15 × 352</td></tr>
+<tr><td>19</td><td>canaleta arriba piso</td><td class="num">1</td><td class="num">260 × 15</td></tr>
+<tr><td>20</td><td>canaleta arriba tapa</td><td class="num">1</td><td class="num">260 × 23</td></tr>
+<tr><td>21</td><td>canaleta divisor piso</td><td class="num">2</td><td class="num">88 × 15</td></tr>
+<tr><td>22</td><td>canaleta divisor lado</td><td class="num">2</td><td class="num">88 × 12</td></tr>
+<tr class="grupo"><td colspan="4">Gabinete de la placa</td></tr>
+<tr><td>23</td><td>gabinete costado</td><td class="num">2</td><td class="num">65 × 181</td></tr>
+<tr><td>24</td><td>gabinete piso</td><td class="num">1</td><td class="num">139 × 65</td></tr>
+<tr><td>25</td><td>gabinete tapa frontal</td><td class="num">1</td><td class="num">138.6 × 181</td></tr>
+<tr><td>26</td><td>gabinete tapa</td><td class="num">1</td><td class="num">145 × 62</td></tr>
+<tr><td>27</td><td>gabinete tapon</td><td class="num">1</td><td class="num">138.6 × 55.3</td></tr>
+<tr><td>28</td><td>gabinete ceja</td><td class="num">1</td><td class="num">138.6 × 2.8</td></tr>
+<tr><td>29</td><td>separador placa</td><td class="num">8</td><td class="num">10 × 110</td></tr>
+<tr><td>30</td><td>tope placa</td><td class="num">2</td><td class="num">10 × 10</td></tr>
+<tr><td>31</td><td>riel placa</td><td class="num">2</td><td class="num">10 × 94</td></tr>
+<tr class="grupo"><td colspan="4">Canaleta exterior</td></tr>
+<tr><td>32</td><td>canaleta exterior lado</td><td class="num">2</td><td class="num">15 × 180</td></tr>
+<tr><td>33</td><td>canaleta exterior tapa</td><td class="num">1</td><td class="num">20 × 180</td></tr>
+</table>
+
+<h2 class="salto">Vista de todas las piezas</h2>
+<div class="vista"><img src="../cortes_laser/caja/vista_general.svg" alt="Todas las piezas"></div>
+
+<h2 class="salto">Paso 1 · Marcos de los ventiladores en el divisor</h2>
+<p>Se hace con el divisor acostado en la mesa, antes de armar la caja. El divisor es simétrico: cualquiera de sus caras puede ser la de la cámara.</p>
+<div class="piezas"><figure class="pieza"><svg xmlns="http://www.w3.org/2000/svg" style="width:55mm" viewBox="0 0 310.00 367.00">
+<path d="M5.00,2.00 L305.00,2.00 L305.00,42.00 L308.00,42.00 L308.00,82.00 L305.00,82.00 L305.00,162.00 L308.00,162.00 L308.00,202.00 L305.00,202.00 L305.00,282.00 L308.00,282.00 L308.00,322.00 L305.00,322.00 L305.00,362.00 L275.00,362.00 L275.00,365.00 L235.00,365.00 L235.00,362.00 L175.00,362.00 L175.00,365.00 L135.00,365.00 L135.00,362.00 L75.00,362.00 L75.00,365.00 L35.00,365.00 L35.00,362.00 L5.00,362.00 L5.00,322.00 L2.00,322.00 L2.00,282.00 L5.00,282.00 L5.00,202.00 L2.00,202.00 L2.00,162.00 L5.00,162.00 L5.00,82.00 L2.00,82.00 L2.00,42.00 L5.00,42.00 Z" fill="none" stroke="#1b2129" stroke-width="0.9"/>
+<path d="M111.40,61.90 L114.60,61.90 L114.60,82.10 L111.40,82.10 Z" fill="none" stroke="#1b2129" stroke-width="0.9"/>
+<path d="M111.40,21.90 L114.60,21.90 L114.60,42.10 L111.40,42.10 Z" fill="none" stroke="#1b2129" stroke-width="0.9"/>
+<path d="M195.40,61.90 L198.60,61.90 L198.60,82.10 L195.40,82.10 Z" fill="none" stroke="#1b2129" stroke-width="0.9"/>
+<path d="M195.40,21.90 L198.60,21.90 L198.60,42.10 L195.40,42.10 Z" fill="none" stroke="#1b2129" stroke-width="0.9"/>
+<path d="M111.40,316.90 L114.60,316.90 L114.60,337.10 L111.40,337.10 Z" fill="none" stroke="#1b2129" stroke-width="0.9"/>
+<path d="M111.40,276.90 L114.60,276.90 L114.60,297.10 L111.40,297.10 Z" fill="none" stroke="#1b2129" stroke-width="0.9"/>
+<path d="M195.40,316.90 L198.60,316.90 L198.60,337.10 L195.40,337.10 Z" fill="none" stroke="#1b2129" stroke-width="0.9"/>
+<path d="M195.40,276.90 L198.60,276.90 L198.60,297.10 L195.40,297.10 Z" fill="none" stroke="#1b2129" stroke-width="0.9"/>
+<circle cx="155.00" cy="52.00" r="38.00" fill="none" stroke="#1b2129" stroke-width="0.9"/>
+<circle cx="155.00" cy="307.00" r="38.00" fill="none" stroke="#1b2129" stroke-width="0.9"/>
+</svg>
+<figcaption>05 · divisor</figcaption></figure> <figure class="pieza"><svg xmlns="http://www.w3.org/2000/svg" style="width:21mm" viewBox="0 0 85.00 36.00">
+<path d="M2.00,2.00 L83.00,2.00 L83.00,31.00 L72.50,31.00 L72.50,34.00 L52.50,34.00 L52.50,31.00 L32.50,31.00 L32.50,34.00 L12.50,34.00 L12.50,31.00 L2.00,31.00 Z" fill="none" stroke="#1b2129" stroke-width="0.9"/>
+</svg>
+<figcaption>14 · marco pared lateral</figcaption></figure> <figure class="pieza"><svg xmlns="http://www.w3.org/2000/svg" style="width:21mm" viewBox="0 0 85.00 36.00">
+<path d="M2.00,2.00 L64.00,2.00 L64.00,10.00 L74.00,10.00 L74.00,2.00 L83.00,2.00 L83.00,31.00 L72.50,31.00 L72.50,34.00 L52.50,34.00 L52.50,31.00 L32.50,31.00 L32.50,34.00 L12.50,34.00 L12.50,31.00 L2.00,31.00 Z" fill="none" stroke="#1b2129" stroke-width="0.9"/>
+</svg>
+<figcaption>15 · marco pared lateral cable</figcaption></figure> <figure class="pieza"><svg xmlns="http://www.w3.org/2000/svg" style="width:22mm" viewBox="0 0 91.00 33.00">
+<path d="M2.00,2.00 L89.00,2.00 L89.00,31.00 L2.00,31.00 Z" fill="none" stroke="#1b2129" stroke-width="0.9"/>
+</svg>
+<figcaption>13 · marco pared horizontal</figcaption></figure> <figure class="pieza"><svg xmlns="http://www.w3.org/2000/svg" style="width:20mm" viewBox="0 0 84.60 84.60">
+<path d="M2.00,2.00 L82.60,2.00 L82.60,82.60 L2.00,82.60 Z" fill="none" stroke="#1b2129" stroke-width="0.9"/>
+<circle cx="42.30" cy="42.30" r="38.00" fill="none" stroke="#1b2129" stroke-width="0.9"/>
+</svg>
+<figcaption>16 · aro ventilador</figcaption></figure></div>
+<ol>
+<li>Mete las pestañas de las paredes laterales en las ranuras del divisor: la <b>14</b> hacia el frente y la <b>15</b> hacia atrás, con su destaje <b>arriba</b> y en el borde de afuera (el lado de la cámara).</li>
+<li>Revisa con la escuadra que queden a 90°. Pon el cloroformo con la jeringa por el borde de la unión: entra solo por la ranura. Pégalo también por el lado del secador, donde se ven las pestañas.</li>
+<li>Pon las paredes <b>13</b> arriba y abajo, apoyadas en el divisor y cubriendo los extremos de las laterales. Pega con cloroformo cada canto que toca el divisor y las esquinas.</li>
+<li>Pega en L una canaleta del divisor (<b>21</b> piso + <b>22</b> lado) y pégala al divisor a la altura del destaje, desde el marco hacia atrás.</li>
+<li>Deja secar 24 horas sin mover el divisor. A la hora ya se puede tocar con cuidado.</li>
+</ol>
+<div class="dibujo"><svg viewBox="0 0 680 640" style="width:100%">
+<defs><marker id="f1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5"/></marker></defs>
+<text class="th" x="40" y="18">Piezas por separado (corte por el centro del ventilador)</text>
+<rect class="c-blue" x="80" y="70" width="6" height="6"/><rect class="c-blue" x="80" y="224" width="6" height="6"/>
+<rect x="150" y="70" width="50" height="160" rx="3" fill="#2C2C2A"/><rect x="165" y="140" width="20" height="20" rx="3" fill="#5F5E5A"/>
+<rect x="262" y="70" width="3" height="6" fill="#444441"/><rect x="262" y="224" width="3" height="6" fill="#444441"/>
+<rect class="c-coral" x="330" y="64" width="58" height="6"/><rect class="c-coral" x="330" y="230" width="58" height="6"/>
+<rect x="388" y="64" width="6" height="6" fill="#D85A30"/><rect x="388" y="230" width="6" height="6" fill="#D85A30"/>
+<rect class="c-blue" x="446" y="30" width="6" height="34"/><rect class="c-blue" x="446" y="70" width="6" height="4"/>
+<rect class="c-blue" x="446" y="226" width="6" height="4"/><rect class="c-blue" x="446" y="236" width="6" height="34"/>
+<rect x="536" y="30" width="6" height="240" fill="none" stroke="#888780" stroke-dasharray="4 3"/>
+<line x1="92" y1="150" x2="142" y2="150" class="arr" marker-end="url(#f1)"/><line x1="206" y1="150" x2="254" y2="150" class="arr" marker-end="url(#f1)"/>
+<line x1="270" y1="150" x2="322" y2="150" class="arr" marker-end="url(#f1)"/><line x1="400" y1="150" x2="440" y2="150" class="arr" marker-end="url(#f1)"/>
+<text class="th" x="83" y="292" text-anchor="middle">Aro (16)</text><text class="ts" x="83" y="310" text-anchor="middle">con silicona</text>
+<text class="th" x="175" y="292" text-anchor="middle">Ventilador</text><text class="ts" x="175" y="310" text-anchor="middle">80 × 25 mm</text>
+<text class="th" x="263" y="292" text-anchor="middle">Burlete</text><text class="ts" x="263" y="310" text-anchor="middle">EVA 2 mm</text>
+<text class="th" x="362" y="292" text-anchor="middle">Marco</text><text class="ts" x="362" y="310" text-anchor="middle">13, 14, 15</text>
+<text class="th" x="449" y="292" text-anchor="middle">Divisor (05)</text><text class="ts" x="449" y="310" text-anchor="middle">con ranuras</text>
+<text class="th" x="539" y="292" text-anchor="middle">Rack</text><text class="ts" x="539" y="310" text-anchor="middle">no se toca</text>
+<text class="th" x="40" y="340">Armado</text><text class="ts" x="120" y="372">Cámara</text><text class="ts" x="250" y="372">Secador</text>
+<rect class="c-blue" x="229" y="384" width="6" height="20"/><rect class="c-blue" x="229" y="556" width="6" height="54"/>
+<rect class="c-coral" x="170" y="394" width="59" height="6"/><rect class="c-coral" x="170" y="560" width="59" height="6"/>
+<rect x="229" y="394" width="6" height="6" fill="#D85A30"/><rect x="229" y="560" width="6" height="6" fill="#D85A30"/>
+<rect class="c-blue" x="170" y="400" width="6" height="6"/><rect class="c-blue" x="170" y="554" width="6" height="6"/>
+<rect x="176" y="400" width="50" height="160" rx="3" fill="#2C2C2A"/><rect x="191" y="470" width="20" height="20" rx="3" fill="#5F5E5A"/>
+<rect x="226" y="400" width="3" height="6" fill="#444441"/><rect x="226" y="554" width="3" height="6" fill="#444441"/>
+<rect x="222" y="388" width="7" height="6" fill="#E24B4A"/><rect x="222" y="566" width="7" height="6" fill="#E24B4A"/>
+<circle cx="173" cy="403" r="3.5" fill="#1D9E75"/><circle cx="173" cy="557" r="3.5" fill="#1D9E75"/>
+<rect x="239" y="384" width="6" height="226" fill="none" stroke="#888780" stroke-dasharray="4 3"/>
+<line x1="120" y1="480" x2="164" y2="480" stroke="#1D9E75" stroke-width="2" marker-end="url(#f1)"/>
+<line x1="248" y1="480" x2="276" y2="480" stroke="#1D9E75" stroke-width="2" marker-end="url(#f1)"/>
+<line class="leader" x1="235" y1="397" x2="372" y2="378"/><text class="ts" x="380" y="382">Pestaña 3 mm, queda al ras</text>
+<line class="leader" x1="173" y1="403" x2="372" y2="408"/><text class="ts" x="380" y="412">Silicona: el aro se puede sacar</text>
+<line class="leader" x1="228" y1="410" x2="372" y2="438"/><text class="ts" x="380" y="442">Burlete: el aire solo pasa por el ventilador</text>
+<line class="leader" x1="200" y1="440" x2="372" y2="468"/><text class="ts" x="380" y="472">Ventilador apretado, sin tornillos</text>
+<line class="leader" x1="226" y1="569" x2="372" y2="528"/><text class="ts" x="380" y="532">Cloroformo: marco pegado al divisor</text>
+<line class="leader" x1="242" y1="595" x2="372" y2="568"/><text class="ts" x="380" y="572">Rack: 2 mm libres, sube sin topar</text>
+</svg></div>
+<div class="aviso">El cloroformo va solo entre acrílicos. Si toca el ventilador, derrite su plástico: el ventilador va apretado, nunca pegado.</div>
+
+<h2 class="salto">Paso 2 · Gabinete de la placa en la pared de atrás</h2>
+<p>También con la pared de atrás (02) acostada, con la cara de afuera hacia arriba. Las dos caras se ven iguales: la de afuera es la que, mirada como en el dibujo, deja las 3 ranuras largas del divisor a la <b>izquierda</b> (desde atrás, el secador queda a la izquierda).</p>
+<div class="piezas"><figure class="pieza"><svg xmlns="http://www.w3.org/2000/svg" style="width:75mm" viewBox="0 0 433.00 367.00">
+<path d="M2.00,2.00 L431.00,2.00 L431.00,29.92 L428.00,29.92 L428.00,57.85 L431.00,57.85 L431.00,85.77 L428.00,85.77 L428.00,113.69 L431.00,113.69 L431.00,141.62 L428.00,141.62 L428.00,169.54 L431.00,169.54 L431.00,197.46 L428.00,197.46 L428.00,225.38 L431.00,225.38 L431.00,253.31 L428.00,253.31 L428.00,281.23 L431.00,281.23 L431.00,309.15 L428.00,309.15 L428.00,337.08 L431.00,337.08 L431.00,362.00 L402.40,362.00 L402.40,365.00 L373.80,365.00 L373.80,362.00 L345.20,362.00 L345.20,365.00 L316.60,365.00 L316.60,362.00 L288.00,362.00 L288.00,365.00 L259.40,365.00 L259.40,362.00 L230.80,362.00 L230.80,365.00 L202.20,365.00 L202.20,362.00 L173.60,362.00 L173.60,365.00 L145.00,365.00 L145.00,362.00 L116.40,362.00 L116.40,365.00 L87.80,365.00 L87.80,362.00 L59.20,362.00 L59.20,365.00 L30.60,365.00 L30.60,362.00 L2.00,362.00 L2.00,337.08 L5.00,337.08 L5.00,309.15 L2.00,309.15 L2.00,281.23 L5.00,281.23 L5.00,253.31 L2.00,253.31 L2.00,225.38 L5.00,225.38 L5.00,197.46 L2.00,197.46 L2.00,169.54 L5.00,169.54 L5.00,141.62 L2.00,141.62 L2.00,113.69 L5.00,113.69 L5.00,85.77 L2.00,85.77 L2.00,57.85 L5.00,57.85 L5.00,29.92 L2.00,29.92 Z" fill="none" stroke="#1b2129" stroke-width="0.9"/>
+<path d="M125.00,282.00 L128.00,282.00 L128.00,322.00 L125.00,322.00 Z" fill="none" stroke="#1b2129" stroke-width="0.9"/>
+<path d="M125.00,162.00 L128.00,162.00 L128.00,202.00 L125.00,202.00 Z" fill="none" stroke="#1b2129" stroke-width="0.9"/>
+<path d="M125.00,42.00 L128.00,42.00 L128.00,82.00 L125.00,82.00 Z" fill="none" stroke="#1b2129" stroke-width="0.9"/>
+<path d="M347.40,129.90 L350.60,129.90 L350.60,150.10 L347.40,150.10 Z" fill="none" stroke="#1b2129" stroke-width="0.9"/>
+<path d="M347.40,38.90 L350.60,38.90 L350.60,59.10 L347.40,59.10 Z" fill="none" stroke="#1b2129" stroke-width="0.9"/>
+<path d="M205.40,129.90 L208.60,129.90 L208.60,150.10 L205.40,150.10 Z" fill="none" stroke="#1b2129" stroke-width="0.9"/>
+<path d="M205.40,38.90 L208.60,38.90 L208.60,59.10 L205.40,59.10 Z" fill="none" stroke="#1b2129" stroke-width="0.9"/>
+<path d="M302.90,181.90 L323.10,181.90 L323.10,185.10 L302.90,185.10 Z" fill="none" stroke="#1b2129" stroke-width="0.9"/>
+<path d="M232.90,181.90 L253.10,181.90 L253.10,185.10 L232.90,185.10 Z" fill="none" stroke="#1b2129" stroke-width="0.9"/>
+<circle cx="253.00" cy="20.00" r="6.00" fill="none" stroke="#1b2129" stroke-width="0.9"/>
+<circle cx="226.00" cy="20.00" r="6.00" fill="none" stroke="#1b2129" stroke-width="0.9"/>
+<circle cx="281.00" cy="167.00" r="4.10" fill="none" stroke="#1b2129" stroke-width="0.9"/>
+</svg>
+<figcaption>02 · atras</figcaption></figure> <figure class="pieza"><svg xmlns="http://www.w3.org/2000/svg" style="width:12mm" viewBox="0 0 69.00 185.00">
+<path d="M5.00,2.00 L67.00,2.00 L67.00,183.00 L5.00,183.00 L5.00,148.00 L2.00,148.00 L2.00,128.00 L5.00,128.00 L5.00,57.00 L2.00,57.00 L2.00,37.00 L5.00,37.00 Z" fill="none" stroke="#1b2129" stroke-width="0.9"/>
+</svg>
+<figcaption>23 · gabinete costado</figcaption></figure> <figure class="pieza"><svg xmlns="http://www.w3.org/2000/svg" style="width:28mm" viewBox="0 0 143.00 69.00">
+<path d="M2.00,2.00 L141.00,2.00 L141.00,64.00 L116.50,64.00 L116.50,67.00 L96.50,67.00 L96.50,64.00 L46.50,64.00 L46.50,67.00 L26.50,67.00 L26.50,64.00 L2.00,64.00 Z" fill="none" stroke="#1b2129" stroke-width="0.9"/>
+<path d="M21.40,4.90 L41.60,4.90 L41.60,8.10 L21.40,8.10 Z" fill="none" stroke="#1b2129" stroke-width="0.9"/>
+<path d="M101.40,4.90 L121.60,4.90 L121.60,8.10 L101.40,8.10 Z" fill="none" stroke="#1b2129" stroke-width="0.9"/>
+<circle cx="124.50" cy="56.00" r="5.00" fill="none" stroke="#1b2129" stroke-width="0.9"/>
+</svg>
+<figcaption>24 · gabinete piso</figcaption></figure> <figure class="pieza"><svg xmlns="http://www.w3.org/2000/svg" style="width:28mm" viewBox="0 0 142.60 185.00">
+<path d="M2.00,2.00 L140.60,2.00 L140.60,180.00 L121.30,180.00 L121.30,183.00 L101.30,183.00 L101.30,180.00 L41.30,180.00 L41.30,183.00 L21.30,183.00 L21.30,180.00 L2.00,180.00 Z" fill="none" stroke="#1b2129" stroke-width="0.9"/>
+<path d="M8.50,96.00 L11.50,96.00 L11.50,132.00 L8.50,132.00 Z" fill="none" stroke="#1b2129" stroke-width="0.9"/>
+<path d="M14.50,96.00 L17.50,96.00 L17.50,132.00 L14.50,132.00 Z" fill="none" stroke="#1b2129" stroke-width="0.9"/>
+<path d="M20.50,96.00 L23.50,96.00 L23.50,132.00 L20.50,132.00 Z" fill="none" stroke="#1b2129" stroke-width="0.9"/>
+<path d="M26.50,96.00 L29.50,96.00 L29.50,132.00 L26.50,132.00 Z" fill="none" stroke="#1b2129" stroke-width="0.9"/>
+<path d="M85.00,94.00 L112.00,94.00 L112.00,111.00 L85.00,111.00 Z" fill="none" stroke="#1b2129" stroke-width="0.9"/>
+</svg>
+<figcaption>25 · gabinete tapa frontal</figcaption></figure></div>
+<ol>
+<li>Mete las pestañas de los 2 costados (<b>23</b>) y del piso (<b>24</b>) en sus ranuras. Las 2 ranuras chicas del piso quedan hacia afuera: ahí entra la tapa frontal. Pega con cloroformo.</li>
+<li>Separadores (<b>29</b>): pega 4 capas planas contra la pared a cada lado, junto a cada costado, empezando 43 mm sobre el piso. Quedan pilas de 12 mm de alto.</li>
+<li>Topes (<b>30</b>): uno sobre cada pila, abajo, pegado plano. La placa se apoya en su borde de arriba.</li>
+<li>Los rieles (<b>31</b>) se pegan en el paso 6, con la placa como medida.</li>
+<li>Canaleta exterior: pega los 2 lados (<b>32</b>) de canto contra la pared, bajo el agujero de 12 V del piso, separados para que la tapa (<b>33</b>) de 20 mm calce encima.</li>
+</ol>
+<div class="dibujo"><svg viewBox="0 0 680 550" style="width:100%">
+<defs><marker id="f2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5"/></marker></defs>
+<text class="th" x="40" y="24">Visto desde arriba (corte a la altura de la placa)</text>
+<rect class="c-blue" x="40" y="200" width="405" height="7"/><text class="ts" x="200" y="226">Cámara (adentro de la caja)</text>
+<rect class="c-coral" x="60" y="50" width="7" height="150"/><rect class="c-coral" x="418" y="50" width="7" height="150"/>
+<rect x="60" y="200" width="7" height="7" fill="#D85A30"/><rect x="418" y="200" width="7" height="7" fill="#D85A30"/>
+<rect class="c-coral" x="67" y="70" width="351" height="7"/>
+<rect class="c-coral" x="67" y="172" width="24" height="28"/><rect class="c-coral" x="394" y="172" width="24" height="28"/>
+<rect class="c-coral" x="67" y="153" width="24" height="7"/><rect class="c-coral" x="394" y="153" width="24" height="7"/>
+<rect class="c-green" x="82" y="164" width="321" height="5"/>
+<rect x="150" y="135" width="26" height="29" fill="#444441"/><rect x="215" y="150" width="40" height="14" fill="#B4B2A9"/>
+<line class="leader" x1="425" y1="73" x2="450" y2="73"/><text class="ts" x="455" y="77">Tapa frontal (25)</text>
+<line class="leader" x1="300" y1="166" x2="450" y2="118"/><text class="ts" x="455" y="122">Placa: entra deslizando</text>
+<line class="leader" x1="410" y1="156" x2="450" y2="152"/><text class="ts" x="455" y="156">Riel (31) de canto</text>
+<line class="leader" x1="410" y1="186" x2="450" y2="182"/><text class="ts" x="455" y="186">Separadores (29), 4 capas</text>
+<line class="leader" x1="421" y1="203" x2="450" y2="210"/><text class="ts" x="455" y="214">Pestaña + cloroformo</text>
+<text class="th" x="40" y="254">Visto desde atrás, sin la tapa frontal</text>
+<rect x="116" y="293" width="190" height="7" fill="none" stroke="#D85A30" stroke-dasharray="4 3"/>
+<rect class="c-coral" x="116" y="300" width="7" height="221"/><rect class="c-coral" x="299" y="300" width="7" height="221"/>
+<rect class="c-coral" x="116" y="521" width="190" height="7"/>
+<rect class="c-coral" x="123" y="320" width="12" height="150"/><rect class="c-coral" x="287" y="320" width="12" height="150"/>
+<rect x="123" y="460" width="12" height="10" fill="#D85A30"/><rect x="287" y="460" width="12" height="10" fill="#D85A30"/>
+<rect class="c-green" x="128" y="356" width="166" height="104"/>
+<rect x="245" y="368" width="24" height="30" fill="#B4B2A9"/>
+<circle cx="241" cy="323" r="7" fill="#2C2C2A"/><circle cx="274" cy="323" r="7" fill="#2C2C2A"/>
+<circle cx="208" cy="499" r="5" fill="#185FA5"/><rect x="268" y="521" width="14" height="7" fill="#2C2C2A"/>
+<line x1="211" y1="270" x2="211" y2="340" stroke="#1D9E75" stroke-width="2" marker-end="url(#f2)"/><text class="ts" x="220" y="284">Entra desde arriba</text>
+<line class="leader" x1="306" y1="296" x2="322" y2="300"/><text class="ts" x="330" y="304">Tapa de arriba (26 + 27 + 28)</text>
+<line class="leader" x1="281" y1="323" x2="322" y2="330"/><text class="ts" x="330" y="334">Pasacables de 12 mm</text>
+<line class="leader" x1="299" y1="400" x2="322" y2="400"/><text class="ts" x="330" y="404">Separadores y rieles a cada lado</text>
+<line class="leader" x1="299" y1="465" x2="322" y2="455"/><text class="ts" x="330" y="459">Tope (30): la placa apoya aquí</text>
+<line class="leader" x1="213" y1="499" x2="322" y2="491"/><text class="ts" x="330" y="495">Sonda SHT30 (atraviesa la pared)</text>
+<line class="leader" x1="282" y1="524" x2="322" y2="525"/><text class="ts" x="330" y="529">Salida 12 V por el piso (24)</text>
+</svg></div>
+
+<h2 class="salto">Paso 3 · Armar la caja</h2>
+<ol>
+<li>Igual que la v2: base (04) en la mesa, frente (01), los 2 laterales (03), el divisor con sus pestañas en el frente y la base, y al final la pared de atrás (02).</li>
+<li>Sujeta con cinta de papel y revisa las escuadras. Pega con cloroformo por dentro de cada unión.</li>
+<li>Cuando seque, pasa un cordón fino de silicona por las esquinas interiores de la cámara para sellar.</li>
+</ol>
+
+<h2>Paso 4 · Ventiladores y sonda</h2>
+<ol>
+<li>Pega el burlete EVA al divisor, dentro de cada marco, alrededor del agujero.</li>
+<li>Mete cada ventilador en su marco. Mira la flecha del costado: el de <b>arriba</b> sopla hacia el divisor (de la cámara al secador) y el de <b>abajo</b>, desde el divisor hacia la cámara.</li>
+<li>Pasa el cable por el destaje de la pared 15 y llévalo por su canaleta del divisor.</li>
+<li>Pon el aro (<b>16</b>) al frente y fíjalo con 2 puntos de silicona. Para cambiar el ventilador, se corta la silicona.</li>
+<li>Sonda SHT30: métela desde afuera por el agujero de 8,2 mm hasta que la base de 9,1 mm haga tope. Sella por fuera con silicona. Debe quedar donde estaba el sensor antes.</li>
+</ol>
+
+<h2>Paso 5 · Canaletas y cables de adentro</h2>
+<ol>
+<li>Arma con cloroformo las 2 L de esquina (<b>17</b> + <b>18</b>) y la canaleta de arriba (<b>19</b> piso + <b>20</b> tapa).</li>
+<li>Pon los pasacables de goma en los 2 agujeros de 12 mm de la pared de atrás.</li>
+<li>Humidificador: su cable sube por la esquina izquierda. Ventiladores: por la esquina derecha. Todos siguen por la canaleta de arriba hasta los pasacables: el de la izquierda (visto desde adentro) para los ventiladores y el de la derecha para el humidificador.</li>
+<li>Fija las canaletas a las paredes con puntos de silicona: así se pueden sacar. La de arriba queda con su borde superior a 8 mm del borde de la pared, bajo el tapón de la tapa.</li>
+<li>Sella los pasacables con silicona por ambos lados.</li>
+</ol>
+
+<h2>Paso 6 · Placa</h2>
+<ol>
+<li>Envuelve la placa en una hoja de papel y apóyala en los topes, contra los separadores.</li>
+<li>Pega cada riel (<b>31</b>) de canto al costado del gabinete, tocando la cara de la placa. Espera que seque, saca la placa y quita el papel: queda una ranura justa.</li>
+<li>Revisa que los 4 mm de cada borde de la placa no tengan componentes: ahí la agarran los rieles.</li>
+<li>Conecta los cables y mete la placa desde arriba hasta el tope. La 12 V sale por el agujero del piso y baja por la canaleta exterior.</li>
+<li>Corta el cable de la sonda a unos 15 cm y conéctalo a SHT3X1, revisando los colores con el diagrama del vendedor.</li>
+</ol>
+
+<h2>Paso 7 · Tapas</h2>
+<ol>
+<li>Gabinete: pega bajo la tapa (<b>26</b>) el tapón (<b>27</b>) contra el borde del lado de la pared, y la ceja (<b>28</b>) en el borde de afuera. Mete la tapa frontal (<b>25</b>) en las ranuras del piso y pon la tapa: el tapón y la ceja la sujetan.</li>
+<li>Caja: tapas (06, 07), tapones (08, 09), asas (12) y burlete, igual que la v2.</li>
+<li>Rack de sílica (10 y 11), igual que la v2. Súbelo y bájalo para revisar que no topa con nada.</li>
+</ol>
+
+<h2>Paso 8 · Prueba antes de usarla</h2>
+<ul>
+<li>Enciende en AUTO con la tapa cerrada: la humedad debe quedarse entre 50 y 53 %HR, como en la v2.</li>
+<li>Abre la tapa 30 segundos y ciérrala: la humedad sube y debe volver sola al rango en unos 6 minutos. Si tarda mucho más, hay una fuga: revisa los pasacables, la sonda y las esquinas.</li>
+<li>Escribe en <code>intervenciones.txt</code> la fecha en que empezó a funcionar la v3: así se pueden comparar los datos con los de la v2.</li>
+</ul>
+</body></html>

@@ -16,7 +16,7 @@ con un rango de confianza del 90 %. Los datos van a **InfluxDB Cloud** y se ven 
 | `02_IA` | Entrenamiento de la IA (`entrenar_modelo.py`) y sus resultados: gráficos, informe y `modelo.h` |
 | `03_Datos` | Mediciones de la cámara (`mediciones`, con `intervenciones.txt`) y respaldos de InfluxDB |
 | `04_Pagina_web` | Página en Cloudflare Pages + Functions, bots de Telegram y WhatsApp, alertas y pruebas |
-| `05_Caja_v3` | Diseño de la caja: generadores de cortes láser (DXF), planos técnicos (`planos_v3`) y torre de humidificación |
+| `05_Caja_v3` | Caja: planos técnicos (`planos_v3`), cortes láser en DXF (`cortes_laser`), torre de humidificación (`torre_humidificacion`) y guías de armado (`guias_armado`) |
 | `06_Herramientas_PC` | Plantilla de `config.ini`, monitor web, puente USB → MQTT y respaldo de InfluxDB |
 | `07_Documentos` | Informe, matemática del sistema, la IA explicada, materiales y fórmulas, papers, comparación con museos y simulación. Resumen técnico completo del 27-11 al 08-12: `Resumen_tecnico_completo_27-11_a_08-12.pdf` (y `.docx`) |
 
