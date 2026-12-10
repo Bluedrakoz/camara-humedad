@@ -3,7 +3,7 @@
 Proyecto de título · INACAP Santiago Sur · Sebastian Gutierrez y Jeremias Villegas · Docente guía: Leonardo Moya Romero
 
 Maqueta de acrílico que mantiene la **humedad relativa (HR)** que necesita cada material de museo (papel, madera,
-pergamino, pinturas, máscaras, fotografías, metales…). Un **ESP32-S3** con sensor **SHT31** controla ventiladores con
+pergamino, pinturas, máscaras, fotografías, metales…). Un **ESP32-S3** con sensor **SHT30** controla ventiladores con
 sílica (secan) y un humidificador; una **IA TFLite** (red convolucional 1D, 289 pesos) predice la HR a 10 minutos
 con un rango de confianza del 90 %. Los datos van a **InfluxDB Cloud** y se ven en vivo en
 **https://camara-humedad.pages.dev** (vista pública, vista admin con login y bot de Telegram).
@@ -18,7 +18,7 @@ con un rango de confianza del 90 %. Los datos van a **InfluxDB Cloud** y se ven 
 | `04_Pagina_web` | Página en Cloudflare Pages + Functions, bots de Telegram y WhatsApp, alertas y pruebas |
 | `05_Caja_v3` | Caja: planos técnicos (`planos_v3`), cortes láser en DXF (`cortes_laser`), torre de humidificación (`torre_humidificacion`) y guías de armado (`guias_armado`) |
 | `06_Herramientas_PC` | Plantilla de `config.ini`, monitor web, puente USB → MQTT y respaldo de InfluxDB |
-| `07_Documentos` | Informe, matemática del sistema, la IA explicada, materiales y fórmulas, papers, comparación con museos y simulación. Resumen técnico completo del 27-11 al 08-12: `Resumen_tecnico_completo_27-11_a_08-12.pdf` (y `.docx`) |
+| `07_Documentos` | Matemática del sistema, la IA y el bot explicados, materiales y fórmulas, papers, diagramas del informe en draw.io (`Diagramas_flujo`), comparación con museos y simulación |
 
 ## Humedad según el material
 
