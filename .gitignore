@@ -37,3 +37,6 @@ Thumbs.db
 !05_Caja_v3/**/*.pdf
 !05_Caja_v3/guias_armado/*.html
 !05_Caja_v3/cortes_laser/caja/vista_general.svg
+
+# Informe: solo el PDF
+07_Documentos/Informe_final/*.docx
