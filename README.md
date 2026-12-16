@@ -46,3 +46,7 @@ PubSubClient y Chirale_TensorFlowLite.
 - ESP32: que compile (Arduino IDE, o `arduino-cli compile --fqbn esp32:esp32:esp32s3:CDCOnBoot=cdc`).
 - IA: si cambian los datos, `python 02_IA/entrenar_modelo.py` (5–10 min) y copiar `02_IA/resultados/modelo.h` al firmware.
 - Que no vaya ninguna clave: `config.ini`, `credenciales.h`, `secretos.h` y `.dev.vars` están en `.gitignore`.
+
+## Derechos de autor
+
+© 2026 Jeremías Villegas Flores y Sebastián Gutierrez Cerda. Todos los derechos reservados (ver `LICENSE`).
