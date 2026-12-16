@@ -1,0 +1,12 @@
+Copyright (c) 2026 Jeremías Villegas Flores y Sebastián Gutierrez Cerda.
+Todos los derechos reservados.
+
+HumiNode: cámara de humedad para objetos de museo.
+Proyecto de título, INACAP Santiago Sur.
+
+Este repositorio (código, firmware, modelo de IA, página web, planos, archivos de corte, datos medidos y documentos)
+es obra de sus autores. No se permite copiarlo, modificarlo, distribuirlo ni usarlo con fines comerciales sin
+autorización escrita de los autores. Se permite revisarlo para la evaluación académica del proyecto.
+
+Las librerías y servicios de terceros que usa el proyecto (por ejemplo, Adafruit SHT31, PubSubClient,
+TensorFlow Lite y las dependencias de 04_Pagina_web) se rigen por sus propias licencias.
