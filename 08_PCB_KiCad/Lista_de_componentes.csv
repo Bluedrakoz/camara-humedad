@@ -1,0 +1,19 @@
+﻿Referencias;Cantidad;Valor;Huella (footprint);Descripción
+Alimentacion12V1 AlimentacionHum1 Ventilador1 Ventilador2;4;Screw_Terminal_01x02;TerminalBlock:TerminalBlock_MaiXu_MX126-5.0-02P_1x02_P5.00mm;Bornera 2 pines (12 V, ventiladores, humidificador)
+Boot1 Reset1;2;SW_SPST;Button_Switch_SMD:SW_SPST_B3U-1000P;Pulsador (Reset y Boot)
+C1 C7;2;10uF;Capacitor_SMD:C_0805_2012Metric;Condensador
+C2;1;22uF;Capacitor_SMD:C_0805_2012Metric;Condensador
+C3 C4 C6;3;100nF;Capacitor_SMD:C_0805_2012Metric;Condensador
+C5 C8;2;1uF;Capacitor_SMD:C_0805_2012Metric;Condensador
+D1 D2;2;LED;LED_SMD:LED_1206_3216Metric_Pad1.42x1.75mm_HandSolder;LED indicador
+D1_Schottky2 D1_Schottky3 D1_Schottky4;3;1N5825;Diode_THT:D_DO-201AD_P15.24mm_Horizontal;Diodo Schottky (polaridad de 12 V y rueda libre)
+J1;1;Conn_01x04_Pin;Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical;Header 4 pines del módulo USB-C (5 V, GND, D+, D-)
+Q1 Q2;2;AOD4184A;AOD4148:TO-252-2_L6.6-W6.1-P4.57-LS9.9-TL-CW;MOSFET canal N low-side (Q1 ventiladores, Q2 humidificador)
+R3;1;4.7K;Resistor_SMD:R_1206_3216Metric_Pad1.30x1.75mm_HandSolder;Resistencia pull-up de EN
+R4 R5;2;100;Resistor_SMD:R_1206_3216Metric_Pad1.30x1.75mm_HandSolder;Resistencia de gate
+R7 R9;2;100k;Resistor_SMD:R_1206_3216Metric_Pad1.30x1.75mm_HandSolder;Resistencia pull-down de gate
+R8 R10;2;220;Resistor_SMD:R_1206_3216Metric_Pad1.30x1.75mm_HandSolder;Resistencia de LED
+SHT3X1;1;Screw_Terminal_01x04;TerminalBlock:TerminalBlock_MaiXu_MX126-5.0-04P_1x04_P5.00mm;Bornera 4 pines del sensor SHT30
+U1;1;ESP32-S3-WROOM-1;RF_Module:ESP32-S3-WROOM-1;Microcontrolador ESP32-S3-WROOM-1 N16R8
+U2;1;LD1117S33TR_SOT223;Package_TO_SOT_SMD:SOT-223-3_TabPin2;Regulador 3,3 V (ESP32 y sensor)
+U3;1;LM7805_TO220;Package_TO_SOT_THT:TO-220-3_Vertical;Regulador 5 V con disipador (solo humidificador)

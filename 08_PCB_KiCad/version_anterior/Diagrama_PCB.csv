@@ -1,0 +1,21 @@
+ Reference   Qty   Value   DNP   Exclude  from  BOM   Exclude  from  Board   Exclude  from  Simulation   Exclude  from  Position  Files   Footprint   Datasheet   #   Descripción 
+ Alm_Ventilador1  Humificador1   2   Screw_Terminal_01x02               ${EXCLUDE_FROM_POS_FILES}   TerminalBlock:TerminalBlock_MaiXu_MX126-5.0-02P_1x02_P5.00mm      1   Generic  screw  terminal,  single  row,  01x02,  script  generated  (kicad-library-utils/schlib/autogen/connector/) 
+ Boot1  Reset1   2   SW_SPST               ${EXCLUDE_FROM_POS_FILES}   Button_Switch_SMD:SW_SPST_B3U-1000P      2   Single  Pole  Single  Throw  (SPST)  switch 
+ C1   1   10uF               ${EXCLUDE_FROM_POS_FILES}   Capacitor_SMD:C_0805_2012Metric      3   Unpolarized  capacitor 
+ C2   1   22uF               ${EXCLUDE_FROM_POS_FILES}   Capacitor_SMD:C_0805_2012Metric      4   Unpolarized  capacitor 
+ C3  C4  C6   3   100nF               ${EXCLUDE_FROM_POS_FILES}   Capacitor_SMD:C_0805_2012Metric      5   Unpolarized  capacitor 
+ C5   1   1uF               ${EXCLUDE_FROM_POS_FILES}   Capacitor_SMD:C_0805_2012Metric      6   Unpolarized  capacitor 
+ C7   1   470uF/50V               ${EXCLUDE_FROM_POS_FILES}   Capacitor_THT:CP_Radial_D10.0mm_P5.00mm      7   capacitor,  US  symbol 
+ C8   1   220uF/50V               ${EXCLUDE_FROM_POS_FILES}   Capacitor_THT:CP_Radial_D8.0mm_P3.50mm      8   capacitor,  US  symbol 
+ C9   1   3.3nF               ${EXCLUDE_FROM_POS_FILES}   Capacitor_SMD:C_0805_2012Metric      9   Unpolarized  capacitor 
+ D1_Schottky1   1   1N5825               ${EXCLUDE_FROM_POS_FILES}   Diode_THT:D_DO-201AD_P15.24mm_Horizontal      10   Schottky  diode 
+ L1   1   44uH               ${EXCLUDE_FROM_POS_FILES}   Capacitor_THT:CP_Radial_D10.0mm_P5.00mm      11   Inductor 
+ R1  R2  R3   3   5.1K               ${EXCLUDE_FROM_POS_FILES}   Resistor_SMD:R_0805_2012Metric      12   Resistor 
+ R5   1   3.6K               ${EXCLUDE_FROM_POS_FILES}   Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal      13   Resistor 
+ R6   1   1.2K               ${EXCLUDE_FROM_POS_FILES}   Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal      14   Resistor 
+ SHT3X1   1   Screw_Terminal_01x04               ${EXCLUDE_FROM_POS_FILES}   TerminalBlock:TerminalBlock_MaiXu_MX126-5.0-04P_1x04_P5.00mm      15   Generic  screw  terminal,  single  row,  01x04,  script  generated  (kicad-library-utils/schlib/autogen/connector/) 
+ U1   1   ESP32-S3-WROOM-1               ${EXCLUDE_FROM_POS_FILES}   RF_Module:ESP32-S3-WROOM-1   https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf   16   RF  Module,  ESP32-S3  SoC,  Wi-Fi  802.11b/g/n,  Bluetooth,  BLE,  32-bit,  3.3V,  onboard  antenna,  SMD 
+ U2   1   LD1117S33TR_SOT223               ${EXCLUDE_FROM_POS_FILES}   Package_TO_SOT_SMD:SOT-223-3_TabPin2   http://www.st.com/st-web-ui/static/active/en/resource/technical/document/datasheet/CD00000544.pdf   17   800mA  Fixed  Low  Drop  Positive  Voltage  Regulator,  Fixed  Output  3.3V,  SOT-223 
+ U3   1   LM2596T-ADJ               ${EXCLUDE_FROM_POS_FILES}   Package_TO_SOT_SMD:TO-263-5_TabPin3   http://www.ti.com/lit/ds/symlink/lm2596.pdf   18   Adjustable  3A  150kHz  Step-Down  Voltage  Regulator,  TO-220 
+ USB-TYPE-C-2.1   1   USB_C_Receptacle_USB2.0_16P               ${EXCLUDE_FROM_POS_FILES}   Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12   https://www.usb.org/sites/default/files/documents/usb_type-c.zip   19   USB  2.0-only  16P  Type-C  Receptacle  connector 
+ Ventilador1   1   Screw_Terminal_01x03               ${EXCLUDE_FROM_POS_FILES}   TerminalBlock:TerminalBlock_MaiXu_MX126-5.0-03P_1x03_P5.00mm      20   Generic  screw  terminal,  single  row,  01x03,  script  generated  (kicad-library-utils/schlib/autogen/connector/) 

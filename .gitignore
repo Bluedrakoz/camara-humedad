@@ -40,3 +40,9 @@ Thumbs.db
 
 # Informe: solo el PDF
 07_Documentos/Informe_final/*.docx
+
+# KiCad
+*.lck
+.history/
+*-backups/
+fp-info-cache
