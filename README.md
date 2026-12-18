@@ -18,7 +18,8 @@ con un rango de confianza del 90 %. Los datos van a **InfluxDB Cloud** y se ven 
 | `04_Pagina_web` | Página en Cloudflare Pages + Functions, bots de Telegram y WhatsApp, alertas y pruebas |
 | `05_Caja_v3` | Caja: planos técnicos (`planos_v3`), cortes láser en DXF (`cortes_laser`), torre de humidificación (`torre_humidificacion`) y guías de armado (`guias_armado`) |
 | `06_Herramientas_PC` | Plantilla de `config.ini`, monitor web, puente USB → MQTT y respaldo de InfluxDB |
-| `07_Documentos` | **Informe final** en Word y PDF (`Informe_final`), matemática del sistema, la IA y el bot explicados, materiales y fórmulas, papers, diagramas del informe en draw.io (`Diagramas_flujo`), comparación con museos y simulación |
+| `07_Documentos` | **Informe final** en PDF (`Informe_final`), materiales y fórmulas, diagramas del informe en draw.io (`Diagramas_flujo`), comparación con museos y simulación |
+| `08_PCB_KiCad` | PCB del sistema en KiCad 10: esquemático, diseño de la placa y lista de componentes (`LEEME.md`) |
 
 ## Humedad según el material
 

@@ -1,0 +1,317 @@
+** Drc report for Diagrama_PCB.kicad_pcb **
+** Created on 2026-11-22T23:59:39 **
+** Report includes: Errors, Warnings **
+
+** Found 84 DRC violations **
+[annular_width]: Ancho de anular (restricciones de configuración de placa ancho anular min 0,4000 mm; real 0,2000 mm)
+    Rule: restricciones de configuración de placa; error
+    @(222.0000 mm, 106.6000 mm): Via [+3.3V] on F.Cu - B.Cu
+[annular_width]: Ancho de anular (restricciones de configuración de placa ancho anular min 0,4000 mm; real 0,2000 mm)
+    Rule: restricciones de configuración de placa; error
+    @(250.4200 mm, 128.8900 mm): Via [+3.3V] on F.Cu - B.Cu
+[annular_width]: Ancho de anular (restricciones de configuración de placa ancho anular min 0,4000 mm; real 0,2000 mm)
+    Rule: restricciones de configuración de placa; error
+    @(208.9000 mm, 94.7100 mm): Via [+3.3V] on F.Cu - B.Cu
+[annular_width]: Ancho de anular (restricciones de configuración de placa ancho anular min 0,4000 mm; real 0,2000 mm)
+    Rule: restricciones de configuración de placa; error
+    @(210.9678 mm, 108.6322 mm): Via [HUM] on F.Cu - B.Cu
+[annular_width]: Ancho de anular (restricciones de configuración de placa ancho anular min 0,4000 mm; real 0,2000 mm)
+    Rule: restricciones de configuración de placa; error
+    @(182.7500 mm, 109.7500 mm): Via [HUM] on F.Cu - B.Cu
+[annular_width]: Ancho de anular (restricciones de configuración de placa ancho anular min 0,4000 mm; real 0,1000 mm)
+    Rule: restricciones de configuración de placa; error
+    @(260.6100 mm, 133.6700 mm): Via [SDA] on F.Cu - B.Cu
+[annular_width]: Ancho de anular (restricciones de configuración de placa ancho anular min 0,4000 mm; real 0,2000 mm)
+    Rule: restricciones de configuración de placa; error
+    @(264.6550 mm, 136.4050 mm): Via [SCL] on F.Cu - B.Cu
+[annular_width]: Ancho de anular (restricciones de configuración de placa ancho anular min 0,4000 mm; real 0,2000 mm)
+    Rule: restricciones de configuración de placa; error
+    @(157.5000 mm, 93.5000 mm): Via [Net-(AlimentacionHum1-Pin_1)] on F.Cu - B.Cu
+[annular_width]: Ancho de anular (restricciones de configuración de placa ancho anular min 0,4000 mm; real 0,2000 mm)
+    Rule: restricciones de configuración de placa; error
+    @(156.0000 mm, 81.5000 mm): Via [Net-(AlimentacionHum1-Pin_2)] on F.Cu - B.Cu
+[annular_width]: Ancho de anular (restricciones de configuración de placa ancho anular min 0,4000 mm; real 0,2000 mm)
+    Rule: restricciones de configuración de placa; error
+    @(231.9000 mm, 116.2000 mm): Via [D+] on F.Cu - B.Cu
+[annular_width]: Ancho de anular (restricciones de configuración de placa ancho anular min 0,4000 mm; real 0,2000 mm)
+    Rule: restricciones de configuración de placa; error
+    @(229.9000 mm, 111.3000 mm): Via [D-] on F.Cu - B.Cu
+[annular_width]: Ancho de anular (restricciones de configuración de placa ancho anular min 0,4000 mm; real 0,2000 mm)
+    Rule: restricciones de configuración de placa; error
+    @(238.0000 mm, 135.0000 mm): Via [+5V] on F.Cu - B.Cu
+[annular_width]: Ancho de anular (restricciones de configuración de placa ancho anular min 0,4000 mm; real 0,3500 mm)
+    Rule: restricciones de configuración de placa; error
+    @(247.8200 mm, 139.0000 mm): PTH pad 1 [GND] of J1
+[annular_width]: Ancho de anular (restricciones de configuración de placa ancho anular min 0,4000 mm; real 0,3500 mm)
+    Rule: restricciones de configuración de placa; error
+    @(245.2800 mm, 139.0000 mm): PTH pad 2 [D+] of J1
+[annular_width]: Ancho de anular (restricciones de configuración de placa ancho anular min 0,4000 mm; real 0,3500 mm)
+    Rule: restricciones de configuración de placa; error
+    @(242.7400 mm, 139.0000 mm): PTH pad 3 [D-] of J1
+[annular_width]: Ancho de anular (restricciones de configuración de placa ancho anular min 0,4000 mm; real 0,3500 mm)
+    Rule: restricciones de configuración de placa; error
+    @(240.2000 mm, 139.0000 mm): PTH pad 4 [+5V] of J1
+[clearance]: Infracción de margen (mínimo de placa margen 0,4000 mm; real 0,3700 mm)
+    Local override; error
+    @(234.2500 mm, 87.8900 mm): Pad 1 [GND] of U1 on F.Cu
+    @(234.2500 mm, 89.1600 mm): Pad 2 [+3.3V] of U1 on F.Cu
+[clearance]: Infracción de margen (mínimo de placa margen 0,4000 mm; real 0,3700 mm)
+    Local override; error
+    @(234.2500 mm, 89.1600 mm): Pad 2 [+3.3V] of U1 on F.Cu
+    @(234.2500 mm, 90.4300 mm): Pad 3 [EN] of U1 on F.Cu
+[clearance]: Infracción de margen (mínimo de placa margen 0,4000 mm; real 0,3700 mm)
+    Local override; error
+    @(234.2500 mm, 91.7000 mm): Pad 4 [HUM] of U1 on F.Cu
+    @(234.2500 mm, 92.9700 mm): Pad 5 [GPIO FAN] of U1 on F.Cu
+[clearance]: Infracción de margen (mínimo de placa margen 0,4000 mm; real 0,3700 mm)
+    Local override; error
+    @(234.2500 mm, 91.7000 mm): Pad 4 [HUM] of U1 on F.Cu
+    @(234.2500 mm, 90.4300 mm): Pad 3 [EN] of U1 on F.Cu
+[clearance]: Infracción de margen (mínimo de placa margen 0,4000 mm; real 0,3700 mm)
+    Local override; error
+    @(234.2500 mm, 94.2400 mm): Pad 6 [unconnected-(U1-IO6-Pad6)] of U1 on F.Cu
+    @(234.2500 mm, 92.9700 mm): Pad 5 [GPIO FAN] of U1 on F.Cu
+[clearance]: Infracción de margen (mínimo de placa margen 0,4000 mm; real 0,3700 mm)
+    Local override; error
+    @(234.2500 mm, 94.2400 mm): Pad 6 [unconnected-(U1-IO6-Pad6)] of U1 on F.Cu
+    @(234.2500 mm, 95.5100 mm): Pad 7 [unconnected-(U1-IO7-Pad7)] of U1 on F.Cu
+[clearance]: Infracción de margen (mínimo de placa margen 0,4000 mm; real 0,3700 mm)
+    Local override; error
+    @(234.2500 mm, 95.5100 mm): Pad 7 [unconnected-(U1-IO7-Pad7)] of U1 on F.Cu
+    @(234.2500 mm, 96.7800 mm): Pad 8 [unconnected-(U1-IO15-Pad8)] of U1 on F.Cu
+[clearance]: Infracción de margen (mínimo de placa margen 0,4000 mm; real 0,3700 mm)
+    Local override; error
+    @(234.2500 mm, 98.0500 mm): Pad 9 [unconnected-(U1-IO16-Pad9)] of U1 on F.Cu
+    @(234.2500 mm, 99.3200 mm): Pad 10 [unconnected-(U1-IO17-Pad10)] of U1 on F.Cu
+[clearance]: Infracción de margen (mínimo de placa margen 0,4000 mm; real 0,3700 mm)
+    Local override; error
+    @(234.2500 mm, 98.0500 mm): Pad 9 [unconnected-(U1-IO16-Pad9)] of U1 on F.Cu
+    @(234.2500 mm, 96.7800 mm): Pad 8 [unconnected-(U1-IO15-Pad8)] of U1 on F.Cu
+[clearance]: Infracción de margen (mínimo de placa margen 0,4000 mm; real 0,3700 mm)
+    Local override; error
+    @(234.2500 mm, 100.5900 mm): Pad 11 [unconnected-(U1-IO18-Pad11)] of U1 on F.Cu
+    @(234.2500 mm, 99.3200 mm): Pad 10 [unconnected-(U1-IO17-Pad10)] of U1 on F.Cu
+[clearance]: Infracción de margen (mínimo de placa margen 0,4000 mm; real 0,3700 mm)
+    Local override; error
+    @(234.2500 mm, 100.5900 mm): Pad 11 [unconnected-(U1-IO18-Pad11)] of U1 on F.Cu
+    @(234.2500 mm, 101.8600 mm): Pad 12 [unconnected-(U1-IO8-Pad12)] of U1 on F.Cu
+[clearance]: Infracción de margen (mínimo de placa margen 0,4000 mm; real 0,3700 mm)
+    Local override; error
+    @(234.2500 mm, 103.1300 mm): Pad 13 [D-] of U1 on F.Cu
+    @(234.2500 mm, 104.4000 mm): Pad 14 [D+] of U1 on F.Cu
+[clearance]: Infracción de margen (mínimo de placa margen 0,4000 mm; real 0,3700 mm)
+    Local override; error
+    @(234.2500 mm, 103.1300 mm): Pad 13 [D-] of U1 on F.Cu
+    @(234.2500 mm, 101.8600 mm): Pad 12 [unconnected-(U1-IO8-Pad12)] of U1 on F.Cu
+[clearance]: Infracción de margen (mínimo de placa margen 0,4000 mm; real 0,3700 mm)
+    Local override; error
+    @(236.0150 mm, 105.6500 mm): Pad 15 [unconnected-(U1-IO3-Pad15)] of U1 on F.Cu
+    @(237.2850 mm, 105.6500 mm): Pad 16 [unconnected-(U1-IO46-Pad16)] of U1 on F.Cu
+[clearance]: Infracción de margen (mínimo de placa margen 0,4000 mm; real 0,3700 mm)
+    Local override; error
+    @(237.2850 mm, 105.6500 mm): Pad 16 [unconnected-(U1-IO46-Pad16)] of U1 on F.Cu
+    @(238.5550 mm, 105.6500 mm): Pad 17 [unconnected-(U1-IO9-Pad17)] of U1 on F.Cu
+[clearance]: Infracción de margen (mínimo de placa margen 0,4000 mm; real 0,3700 mm)
+    Local override; error
+    @(239.8250 mm, 105.6500 mm): Pad 18 [unconnected-(U1-IO10-Pad18)] of U1 on F.Cu
+    @(238.5550 mm, 105.6500 mm): Pad 17 [unconnected-(U1-IO9-Pad17)] of U1 on F.Cu
+[clearance]: Infracción de margen (mínimo de placa margen 0,4000 mm; real 0,3700 mm)
+    Local override; error
+    @(239.8250 mm, 105.6500 mm): Pad 18 [unconnected-(U1-IO10-Pad18)] of U1 on F.Cu
+    @(241.0950 mm, 105.6500 mm): Pad 19 [unconnected-(U1-IO11-Pad19)] of U1 on F.Cu
+[clearance]: Infracción de margen (mínimo de placa margen 0,4000 mm; real 0,3700 mm)
+    Local override; error
+    @(242.3650 mm, 105.6500 mm): Pad 20 [unconnected-(U1-IO12-Pad20)] of U1 on F.Cu
+    @(241.0950 mm, 105.6500 mm): Pad 19 [unconnected-(U1-IO11-Pad19)] of U1 on F.Cu
+[clearance]: Infracción de margen (mínimo de placa margen 0,4000 mm; real 0,3700 mm)
+    Local override; error
+    @(242.3650 mm, 105.6500 mm): Pad 20 [unconnected-(U1-IO12-Pad20)] of U1 on F.Cu
+    @(243.6350 mm, 105.6500 mm): Pad 21 [unconnected-(U1-IO13-Pad21)] of U1 on F.Cu
+[clearance]: Infracción de margen (mínimo de placa margen 0,4000 mm; real 0,3700 mm)
+    Local override; error
+    @(243.6350 mm, 105.6500 mm): Pad 21 [unconnected-(U1-IO13-Pad21)] of U1 on F.Cu
+    @(244.9050 mm, 105.6500 mm): Pad 22 [unconnected-(U1-IO14-Pad22)] of U1 on F.Cu
+[clearance]: Infracción de margen (mínimo de placa margen 0,4000 mm; real 0,3700 mm)
+    Local override; error
+    @(246.1750 mm, 105.6500 mm): Pad 23 [unconnected-(U1-IO21-Pad23)] of U1 on F.Cu
+    @(244.9050 mm, 105.6500 mm): Pad 22 [unconnected-(U1-IO14-Pad22)] of U1 on F.Cu
+[clearance]: Infracción de margen (mínimo de placa margen 0,4000 mm; real 0,3700 mm)
+    Local override; error
+    @(247.4450 mm, 105.6500 mm): Pad 24 [unconnected-(U1-IO47-Pad24)] of U1 on F.Cu
+    @(246.1750 mm, 105.6500 mm): Pad 23 [unconnected-(U1-IO21-Pad23)] of U1 on F.Cu
+[clearance]: Infracción de margen (mínimo de placa margen 0,4000 mm; real 0,3700 mm)
+    Local override; error
+    @(247.4450 mm, 105.6500 mm): Pad 24 [unconnected-(U1-IO47-Pad24)] of U1 on F.Cu
+    @(248.7150 mm, 105.6500 mm): Pad 25 [unconnected-(U1-IO48-Pad25)] of U1 on F.Cu
+[clearance]: Infracción de margen (mínimo de placa margen 0,4000 mm; real 0,3700 mm)
+    Local override; error
+    @(248.7150 mm, 105.6500 mm): Pad 25 [unconnected-(U1-IO48-Pad25)] of U1 on F.Cu
+    @(249.9850 mm, 105.6500 mm): Pad 26 [unconnected-(U1-IO45-Pad26)] of U1 on F.Cu
+[clearance]: Infracción de margen (mínimo de placa margen 0,4000 mm; real 0,3700 mm)
+    Local override; error
+    @(251.7500 mm, 104.4000 mm): Pad 27 [GPIO0] of U1 on F.Cu
+    @(251.7500 mm, 103.1300 mm): Pad 28 [unconnected-(U1-IO35-Pad28)] of U1 on F.Cu
+[clearance]: Infracción de margen (mínimo de placa margen 0,4000 mm; real 0,3700 mm)
+    Local override; error
+    @(251.7500 mm, 101.8600 mm): Pad 29 [unconnected-(U1-IO36-Pad29)] of U1 on F.Cu
+    @(251.7500 mm, 103.1300 mm): Pad 28 [unconnected-(U1-IO35-Pad28)] of U1 on F.Cu
+[clearance]: Infracción de margen (mínimo de placa margen 0,4000 mm; real 0,3700 mm)
+    Local override; error
+    @(251.7500 mm, 101.8600 mm): Pad 29 [unconnected-(U1-IO36-Pad29)] of U1 on F.Cu
+    @(251.7500 mm, 100.5900 mm): Pad 30 [unconnected-(U1-IO37-Pad30)] of U1 on F.Cu
+[clearance]: Infracción de margen (mínimo de placa margen 0,4000 mm; real 0,3700 mm)
+    Local override; error
+    @(251.7500 mm, 100.5900 mm): Pad 30 [unconnected-(U1-IO37-Pad30)] of U1 on F.Cu
+    @(251.7500 mm, 99.3200 mm): Pad 31 [SDA] of U1 on F.Cu
+[clearance]: Infracción de margen (mínimo de placa margen 0,4000 mm; real 0,3700 mm)
+    Local override; error
+    @(251.7500 mm, 99.3200 mm): Pad 31 [SDA] of U1 on F.Cu
+    @(251.7500 mm, 98.0500 mm): Pad 32 [SCL] of U1 on F.Cu
+[clearance]: Infracción de margen (mínimo de placa margen 0,4000 mm; real 0,3700 mm)
+    Local override; error
+    @(251.7500 mm, 96.7800 mm): Pad 33 [unconnected-(U1-IO40-Pad33)] of U1 on F.Cu
+    @(251.7500 mm, 98.0500 mm): Pad 32 [SCL] of U1 on F.Cu
+[clearance]: Infracción de margen (mínimo de placa margen 0,4000 mm; real 0,3700 mm)
+    Local override; error
+    @(251.7500 mm, 96.7800 mm): Pad 33 [unconnected-(U1-IO40-Pad33)] of U1 on F.Cu
+    @(251.7500 mm, 95.5100 mm): Pad 34 [unconnected-(U1-IO41-Pad34)] of U1 on F.Cu
+[clearance]: Infracción de margen (mínimo de placa margen 0,4000 mm; real 0,3700 mm)
+    Local override; error
+    @(251.7500 mm, 95.5100 mm): Pad 34 [unconnected-(U1-IO41-Pad34)] of U1 on F.Cu
+    @(251.7500 mm, 94.2400 mm): Pad 35 [unconnected-(U1-IO42-Pad35)] of U1 on F.Cu
+[clearance]: Infracción de margen (mínimo de placa margen 0,4000 mm; real 0,3700 mm)
+    Local override; error
+    @(251.7500 mm, 94.2400 mm): Pad 35 [unconnected-(U1-IO42-Pad35)] of U1 on F.Cu
+    @(251.7500 mm, 92.9700 mm): Pad 36 [unconnected-(U1-RXD0-Pad36)] of U1 on F.Cu
+[clearance]: Infracción de margen (mínimo de placa margen 0,4000 mm; real 0,3700 mm)
+    Local override; error
+    @(251.7500 mm, 91.7000 mm): Pad 37 [unconnected-(U1-TXD0-Pad37)] of U1 on F.Cu
+    @(251.7500 mm, 92.9700 mm): Pad 36 [unconnected-(U1-RXD0-Pad36)] of U1 on F.Cu
+[clearance]: Infracción de margen (mínimo de placa margen 0,4000 mm; real 0,3700 mm)
+    Local override; error
+    @(251.7500 mm, 91.7000 mm): Pad 37 [unconnected-(U1-TXD0-Pad37)] of U1 on F.Cu
+    @(251.7500 mm, 90.4300 mm): Pad 38 [unconnected-(U1-IO2-Pad38)] of U1 on F.Cu
+[clearance]: Infracción de margen (mínimo de placa margen 0,4000 mm; real 0,3700 mm)
+    Local override; error
+    @(251.7500 mm, 90.4300 mm): Pad 38 [unconnected-(U1-IO2-Pad38)] of U1 on F.Cu
+    @(251.7500 mm, 89.1600 mm): Pad 39 [unconnected-(U1-IO1-Pad39)] of U1 on F.Cu
+[clearance]: Infracción de margen (mínimo de placa margen 0,4000 mm; real 0,3700 mm)
+    Local override; error
+    @(251.7500 mm, 87.8900 mm): Pad 40 [GND] of U1 on F.Cu
+    @(251.7500 mm, 89.1600 mm): Pad 39 [unconnected-(U1-IO1-Pad39)] of U1 on F.Cu
+[copper_edge_clearance]: Infracción de margen de borde de placa (restricciones de configuración de placa para bordes margen 1,0000 mm; real 0,2500 mm)
+    Rule: restricciones de configuración de placa para bordes; error
+    @(148.2500 mm, 64.5000 mm): Rectangle on Edge.Cuts
+    @(172.7500 mm, 65.5000 mm): Track [Net-(D1_Schottky3-A)] on B.Cu, length 6.2500 mm
+[copper_edge_clearance]: Infracción de margen de borde de placa (restricciones de configuración de placa para bordes margen 1,0000 mm; real 0,2500 mm)
+    Rule: restricciones de configuración de placa para bordes; error
+    @(148.2500 mm, 64.5000 mm): Rectangle on Edge.Cuts
+    @(179.5250 mm, 66.0250 mm): Track [Net-(D1_Schottky3-A)] on B.Cu, length 0.7425 mm
+[copper_edge_clearance]: Infracción de margen de borde de placa (restricciones de configuración de placa para bordes margen 1,0000 mm; real 0,7750 mm)
+    Rule: restricciones de configuración de placa para bordes; error
+    @(148.2500 mm, 64.5000 mm): Rectangle on Edge.Cuts
+    @(179.5250 mm, 69.5000 mm): Track [Net-(D1_Schottky3-A)] on B.Cu, length 3.4750 mm
+[copper_edge_clearance]: Infracción de margen de borde de placa (restricciones de configuración de placa para bordes margen 1,0000 mm; real 0,2500 mm)
+    Rule: restricciones de configuración de placa para bordes; error
+    @(148.2500 mm, 64.5000 mm): Rectangle on Edge.Cuts
+    @(195.3000 mm, 65.5000 mm): Track [Net-(D1_Schottky3-A)] on B.Cu, length 5.6922 mm
+[copper_edge_clearance]: Infracción de margen de borde de placa (restricciones de configuración de placa para bordes margen 1,0000 mm; real 0,2500 mm)
+    Rule: restricciones de configuración de placa para bordes; error
+    @(148.2500 mm, 64.5000 mm): Rectangle on Edge.Cuts
+    @(179.0000 mm, 65.5000 mm): Track [Net-(D1_Schottky3-A)] on B.Cu, length 16.3000 mm
+[copper_edge_clearance]: Infracción de margen de borde de placa (restricciones de configuración de placa para bordes margen 1,0000 mm; real 0,2500 mm)
+    Rule: restricciones de configuración de placa para bordes; error
+    @(148.2500 mm, 64.5000 mm): Rectangle on Edge.Cuts
+    @(170.0000 mm, 68.2500 mm): Track [Net-(D1_Schottky3-A)] on B.Cu, length 3.8891 mm
+[drill_out_of_range]: Tamaño de agujero fuera del rango (restricciones de configuración de placa agujero mínimo 0,8000 mm; real 0,2000 mm)
+    Rule: restricciones de configuración de placa; error
+    @(240.1000 mm, 94.9100 mm): PTH pad 41 [GND] of U1
+[drill_out_of_range]: Tamaño de agujero fuera del rango (restricciones de configuración de placa agujero mínimo 0,8000 mm; real 0,2000 mm)
+    Rule: restricciones de configuración de placa; error
+    @(240.1000 mm, 96.3100 mm): PTH pad 41 [GND] of U1
+[drill_out_of_range]: Tamaño de agujero fuera del rango (restricciones de configuración de placa agujero mínimo 0,8000 mm; real 0,2000 mm)
+    Rule: restricciones de configuración de placa; error
+    @(240.8000 mm, 94.2100 mm): PTH pad 41 [GND] of U1
+[drill_out_of_range]: Tamaño de agujero fuera del rango (restricciones de configuración de placa agujero mínimo 0,8000 mm; real 0,2000 mm)
+    Rule: restricciones de configuración de placa; error
+    @(240.8000 mm, 95.6100 mm): PTH pad 41 [GND] of U1
+[drill_out_of_range]: Tamaño de agujero fuera del rango (restricciones de configuración de placa agujero mínimo 0,8000 mm; real 0,2000 mm)
+    Rule: restricciones de configuración de placa; error
+    @(240.8000 mm, 97.0100 mm): PTH pad 41 [GND] of U1
+[drill_out_of_range]: Tamaño de agujero fuera del rango (restricciones de configuración de placa agujero mínimo 0,8000 mm; real 0,2000 mm)
+    Rule: restricciones de configuración de placa; error
+    @(241.5000 mm, 94.9100 mm): PTH pad 41 [GND] of U1
+[drill_out_of_range]: Tamaño de agujero fuera del rango (restricciones de configuración de placa agujero mínimo 0,8000 mm; real 0,2000 mm)
+    Rule: restricciones de configuración de placa; error
+    @(241.5000 mm, 96.3100 mm): PTH pad 41 [GND] of U1
+[drill_out_of_range]: Tamaño de agujero fuera del rango (restricciones de configuración de placa agujero mínimo 0,8000 mm; real 0,2000 mm)
+    Rule: restricciones de configuración de placa; error
+    @(242.2000 mm, 94.2100 mm): PTH pad 41 [GND] of U1
+[drill_out_of_range]: Tamaño de agujero fuera del rango (restricciones de configuración de placa agujero mínimo 0,8000 mm; real 0,2000 mm)
+    Rule: restricciones de configuración de placa; error
+    @(242.2000 mm, 95.6100 mm): PTH pad 41 [GND] of U1
+[drill_out_of_range]: Tamaño de agujero fuera del rango (restricciones de configuración de placa agujero mínimo 0,8000 mm; real 0,2000 mm)
+    Rule: restricciones de configuración de placa; error
+    @(242.2000 mm, 97.0100 mm): PTH pad 41 [GND] of U1
+[drill_out_of_range]: Tamaño de agujero fuera del rango (restricciones de configuración de placa agujero mínimo 0,8000 mm; real 0,2000 mm)
+    Rule: restricciones de configuración de placa; error
+    @(242.9000 mm, 94.9100 mm): PTH pad 41 [GND] of U1
+[drill_out_of_range]: Tamaño de agujero fuera del rango (restricciones de configuración de placa agujero mínimo 0,8000 mm; real 0,2000 mm)
+    Rule: restricciones de configuración de placa; error
+    @(242.9000 mm, 96.3100 mm): PTH pad 41 [GND] of U1
+[track_width]: Ancho de pista (restricciones de configuración de placa ancho mínimo 0,5000 mm; real 0,3000 mm)
+    Rule: clase de red 'Default'; error
+    @(265.7900 mm, 146.1000 mm): Track [GND] on B.Cu, length 0.3394 mm
+[track_width]: Ancho de pista (restricciones de configuración de placa ancho mínimo 0,5000 mm; real 0,4000 mm)
+    Rule: clase de red 'Default'; error
+    @(163.4425 mm, 102.4325 mm): Track [Net-(Q2-G)] on F.Cu, length 0.3076 mm
+[track_width]: Ancho de pista (restricciones de configuración de placa ancho mínimo 0,5000 mm; real 0,4000 mm)
+    Rule: clase de red 'Default'; error
+    @(168.3025 mm, 110.6525 mm): Track [Net-(Q2-G)] on F.Cu, length 0.0566 mm
+[track_width]: Ancho de pista (restricciones de configuración de placa ancho mínimo 0,5000 mm; real 0,4000 mm)
+    Rule: clase de red 'Default'; error
+    @(163.2250 mm, 110.4350 mm): Track [Net-(Q2-G)] on F.Cu, length 0.3076 mm
+[track_width]: Ancho de pista (restricciones de configuración de placa ancho mínimo 0,5000 mm; real 0,3000 mm)
+    Rule: clase de red 'Default'; error
+    @(260.6100 mm, 133.6700 mm): Track [SDA] on B.Cu, length 0.0500 mm
+[track_width]: Ancho de pista (restricciones de configuración de placa ancho mínimo 0,5000 mm; real 0,3000 mm)
+    Rule: clase de red 'Default'; error
+    @(189.8775 mm, 81.9250 mm): Track [+12V] on B.Cu, length 0.1874 mm
+[track_width]: Ancho de pista (restricciones de configuración de placa ancho mínimo 0,5000 mm; real 0,4000 mm)
+    Rule: clase de red 'Default'; error
+    @(194.9050 mm, 81.7750 mm): Track [+12V] on B.Cu, length 0.2121 mm
+[track_width]: Ancho de pista (restricciones de configuración de placa ancho mínimo 0,5000 mm; real 0,3000 mm)
+    Rule: clase de red 'Default'; error
+    @(194.3250 mm, 81.1950 mm): Track [+12V] on B.Cu, length 1.0324 mm
+[track_width]: Ancho de pista (restricciones de configuración de placa ancho mínimo 0,5000 mm; real 0,4000 mm)
+    Rule: clase de red 'Default'; error
+    @(194.3250 mm, 81.7750 mm): Track [+12V] on B.Cu, length 0.5800 mm
+[track_width]: Ancho de pista (restricciones de configuración de placa ancho mínimo 0,5000 mm; real 0,3000 mm)
+    Rule: clase de red '+12V'; error
+    @(199.3250 mm, 69.5250 mm): Track [Net-(D1_Schottky3-A)] on B.Cu, length 1.4300 mm
+[track_width]: Ancho de pista (restricciones de configuración de placa ancho mínimo 0,5000 mm; real 0,4000 mm)
+    Rule: clase de red 'Default'; error
+    @(194.5975 mm, 109.2900 mm): Track [Net-(D1-A)] on F.Cu, length 0.0566 mm
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: restricciones de configuración de placa para serigrafía; warning
+    @(148.2500 mm, 64.5000 mm): Rectangle on Edge.Cuts
+    @(211.8000 mm, 150.5200 mm): Polygon of Alimentacion12V1 on F.Silkscreen
+[lib_footprint_mismatch]: La huella 'TO-220-3_Vertical' no coincide con la copia en la biblioteca 'Package_TO_SOT_THT'
+    Local override; warning
+    @(165.2500 mm, 144.5800 mm): Footprint U3
+
+** Found 0 unconnected pads **
+
+** Found 1 Footprint errors **
+[footprint_symbol_mismatch]: Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical no coincide con la huella indicada por el símbolo (PinHeader_1x04_P2.54mm_Vertical)
+    Local override; warning
+    @(247.8200 mm, 139.0000 mm): Footprint J1
+
+** Ignored checks **
+    - Footprint has no courtyard defined
+    - Track endpoint not centered on via
+    - Tuning profile track geometries
+    - Footprint doesn't match symbol's footprint filters
+    - Footprint component type doesn't match footprint pads
+
+** End of Report **
